@@ -1,5 +1,3 @@
-// 
-        
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
@@ -8,47 +6,78 @@ import "@openzeppelin/contracts/token/ERC721/extensions/ERC721Royalty.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
 
+/// @title DEM CARTER'S PLACE - Built Different Legacy
+/// @notice ERC-721 collection with ERC-2981 royalty signaling.
 contract DemCartersLegacy is ERC721, ERC721Royalty, Ownable {
     using Strings for uint256;
 
-    uint96 public constant ROYALTY_PERCENT = 800; // 8%
-    address public immutable TRUST_ADDRESS = 0x274619a7b698FD883b18ACe1eD04844c7Ce73E81;
+    uint256 public constant MAX_SUPPLY = 500;
+    uint256 public constant MAX_BATCH_SIZE = 50;
+    uint96 public constant ROYALTY_BPS = 800; // 8% (ERC-2981 basis points)
 
-    uint256 private _nextTokenId;
+    address public immutable TRUST_ADDRESS;
+    string private _metadataBaseURI;
+    uint256 public totalMinted;
 
-    constructor(address initialOwner)
-        ERC721("DEM CARTER’S PLACE - Built Different Legacy", "DCP")
-        Ownable(initialOwner)
+    constructor(address royaltyReceiver, string memory metadataBaseURI)
+        ERC721("DEM CARTER'S PLACE - Built Different Legacy", "DCP")
+        Ownable(msg.sender)
     {
-        _setDefaultRoyalty(TRUST_ADDRESS, ROYALTY_PERCENT);
+        require(royaltyReceiver != address(0), "Royalty receiver is zero");
+        require(bytes(metadataBaseURI).length > 0, "Metadata URI is empty");
+
+        TRUST_ADDRESS = royaltyReceiver;
+        _metadataBaseURI = metadataBaseURI;
+        _setDefaultRoyalty(royaltyReceiver, ROYALTY_BPS);
     }
 
-    function safeMint(address to) external onlyOwner returns (uint256) {
-        uint256 tokenId = _nextTokenId++;
+    function safeMint(address to) external onlyOwner returns (uint256 tokenId) {
+        require(to != address(0), "Recipient is zero");
+        require(totalMinted < MAX_SUPPLY, "Maximum supply reached");
+
+        tokenId = totalMinted;
+        totalMinted += 1;
         _safeMint(to, tokenId);
-        return tokenId;
     }
 
-    function batchMint(address to, uint256 quantity) external onlyOwner {
+    function batchMint(address[] calldata recipients) external onlyOwner {
+        uint256 quantity = recipients.length;
+        require(quantity > 0, "No recipients");
+        require(quantity <= MAX_BATCH_SIZE, "Batch too large");
+        require(totalMinted + quantity <= MAX_SUPPLY, "Maximum supply exceeded");
+
         for (uint256 i = 0; i < quantity; i++) {
-            uint256 tokenId = _nextTokenId++;
-            _safeMint(to, tokenId);
+            address recipient = recipients[i];
+            require(recipient != address(0), "Recipient is zero");
+            uint256 tokenId = totalMinted;
+            totalMinted += 1;
+            _safeMint(recipient, tokenId);
         }
     }
 
+    function remainingSupply() external view returns (uint256) {
+        return MAX_SUPPLY - totalMinted;
+    }
+
     function tokenURI(uint256 tokenId) public view override returns (string memory) {
-        _requireMinted(tokenId);
-        return string(abi.encodePacked("https://your-metadata-url.com/metadata/", tokenId.toString(), ".json"));
+        require(_ownerOf(tokenId) != address(0), "Token does not exist");
+        return string.concat(_metadataBaseURI, tokenId.toString(), ".json");
     }
 
     function royaltyInfo(uint256 tokenId, uint256 salePrice)
-        public view override returns (address, uint256)
+        public
+        view
+        override
+        returns (address, uint256)
     {
         return super.royaltyInfo(tokenId, salePrice);
     }
 
     function supportsInterface(bytes4 interfaceId)
-        public view override(ERC721, ERC721Royalty) returns (bool)
+        public
+        view
+        override(ERC721, ERC721Royalty)
+        returns (bool)
     {
         return super.supportsInterface(interfaceId);
     }
