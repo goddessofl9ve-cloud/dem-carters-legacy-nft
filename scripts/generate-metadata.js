@@ -19,6 +19,9 @@ function conceptFor(tokenId) {
 }
 
 function main() {
+  if (process.env.SUPPLY_MODEL_APPROVED !== "true") {
+    throw new Error("Metadata generation is locked until the owner confirms the total supply and per-concept edition allocation. The recovered records contain conflicting 500-piece and 1/200-per-design notations.");
+  }
   if (!IMAGE_BASE_URI || !IMAGE_BASE_URI.startsWith("https://") || !IMAGE_BASE_URI.endsWith("/")) {
     throw new Error("Set IMAGE_BASE_URI to the HTTPS folder containing the final NFT artwork, ending in /.");
   }
