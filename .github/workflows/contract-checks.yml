@@ -28,3 +28,5 @@ jobs:
         run: npm test
       - name: Compile contracts
         run: npm run compile
+      - name: Run local-only mint smoke test
+        run: npm run test:local-mint
