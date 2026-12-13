@@ -35,7 +35,7 @@ The metadata generator assigns 200 sequential token IDs to each concept and reco
 
 ## Setup
 
-Requires Node.js 18 or newer.
+Requires Node.js 22 (the same major version used by CI). Direct development dependencies are pinned to exact versions; transitive dependencies are not fully locked until a reviewed `package-lock.json` is committed.
 
 ```bash
 npm install
