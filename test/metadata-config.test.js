@@ -3,7 +3,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { validateMetadataConfig } = require("../scripts/metadata-config");
-const { MAX_SUPPLY, CONCEPTS, conceptFor, validateArtworkFiles } = require("../scripts/generate-metadata");
+const { MAX_SUPPLY, CONCEPTS, conceptFor, validateArtworkFiles, generateMetadata } = require("../scripts/generate-metadata");
 
 describe("metadata configuration safety", function () {
   it("keeps metadata generation locked until the approved supply model is confirmed", function () {
