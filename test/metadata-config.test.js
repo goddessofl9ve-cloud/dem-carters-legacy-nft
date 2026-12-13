@@ -1,12 +1,32 @@
 const { expect } = require("chai");
 const { validateMetadataConfig, validateHttpsDirectoryUri } = require("../scripts/metadata-config");
+const { MAX_SUPPLY, CONCEPTS, conceptFor } = require("../scripts/generate-metadata");
 
 describe("metadata configuration safety", function () {
   it("keeps metadata generation locked until the supply model is approved", function () {
     expect(() => validateMetadataConfig({
       approved: "false",
       imageBaseUri: "https://example.com/images/"
-    })).to.throw("locked until the owner confirms");
+    })).to.throw("locked until SUPPLY_MODEL_APPROVED=true");
+  });
+
+  it("maps all five designs to exactly 200 editions across token IDs 0-999", function () {
+    expect(MAX_SUPPLY).to.equal(1000);
+    expect(CONCEPTS.map((concept) => concept.name)).to.deep.equal([
+      "BUILT DIFFERENT", "KING MENTALITY", "BEYOND LIMITS", "MADE TO IMPACT", "LEGACY LOADING"
+    ]);
+    expect(CONCEPTS.map((concept) => concept.end - concept.start + 1)).to.deep.equal([200, 200, 200, 200, 200]);
+    expect(conceptFor(0).name).to.equal("BUILT DIFFERENT");
+    expect(conceptFor(199).name).to.equal("BUILT DIFFERENT");
+    expect(conceptFor(200).name).to.equal("KING MENTALITY");
+    expect(conceptFor(399).name).to.equal("KING MENTALITY");
+    expect(conceptFor(400).name).to.equal("BEYOND LIMITS");
+    expect(conceptFor(599).name).to.equal("BEYOND LIMITS");
+    expect(conceptFor(600).name).to.equal("MADE TO IMPACT");
+    expect(conceptFor(799).name).to.equal("MADE TO IMPACT");
+    expect(conceptFor(800).name).to.equal("LEGACY LOADING");
+    expect(conceptFor(999).name).to.equal("LEGACY LOADING");
+    expect(conceptFor(1000)).to.equal(undefined);
   });
 
   it("rejects a missing or malformed image base URL", function () {
