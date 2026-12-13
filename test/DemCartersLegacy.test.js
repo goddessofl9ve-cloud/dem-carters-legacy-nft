@@ -9,12 +9,12 @@ describe("DemCartersLegacy", function () {
     return { contract, owner, receiver, other };
   }
 
-  it("sets collection identity, royalty receiver, and 500-token cap", async function () {
+  it("sets collection identity, royalty receiver, and 1,000-token cap", async function () {
     const { contract, receiver } = await deploy();
     expect(await contract.name()).to.equal("DEM CARTER'S PLACE - Built Different Legacy");
     expect(await contract.symbol()).to.equal("DCP");
     expect(await contract.TRUST_ADDRESS()).to.equal(receiver.address);
-    expect(await contract.remainingSupply()).to.equal(500n);
+    expect(await contract.remainingSupply()).to.equal(1000n);
     expect(await contract.royaltyInfo(0, ethers.parseEther("1"))).to.deep.equal([
       receiver.address, ethers.parseEther("0.08")
     ]);
@@ -47,10 +47,9 @@ describe("DemCartersLegacy", function () {
     const { contract, other } = await deploy();
     await expect(contract.batchMint([])).to.be.revertedWith("No recipients");
     await expect(contract.batchMint(Array(51).fill(other.address))).to.be.revertedWith("Batch too large");
-    await contract.batchMint(Array(50).fill(other.address));
-    for (let i = 0; i < 9; i++) await contract.batchMint(Array(50).fill(other.address));
+    for (let i = 0; i < 20; i++) await contract.batchMint(Array(50).fill(other.address));
     await expect(contract.safeMint(other.address)).to.be.revertedWith("Maximum supply reached");
-    expect(await contract.totalMinted()).to.equal(500n);
+    expect(await contract.totalMinted()).to.equal(1000n);
     expect(await contract.remainingSupply()).to.equal(0n);
   });
 
@@ -66,7 +65,7 @@ describe("DemCartersLegacy", function () {
     await expect(contract.batchMint([other.address, ethers.ZeroAddress]))
       .to.be.revertedWith("Recipient is zero");
     expect(await contract.totalMinted()).to.equal(0n);
-    expect(await contract.remainingSupply()).to.equal(500n);
+    expect(await contract.remainingSupply()).to.equal(1000n);
   });
 
   it("rejects zero royalty receiver and empty metadata URI", async function () {
