@@ -30,3 +30,9 @@ jobs:
         run: npm run compile
       - name: Run local-only mint smoke test
         run: npm run test:local-mint
+      - name: Run local deployment verification smoke test
+        run: npx hardhat run scripts/deploy.js
+        env:
+          SUPPLY_MODEL_APPROVED: "true"
+          TRUST_WALLET_ADDRESS: "0x000000000000000000000000000000000000dEaD"
+          METADATA_BASE_URI: "https://example.com/metadata/"
