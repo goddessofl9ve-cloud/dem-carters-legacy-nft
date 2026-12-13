@@ -13,7 +13,7 @@ describe("metadata configuration safety", function () {
     expect(() => validateMetadataConfig({
       approved: "true",
       imageBaseUri: undefined
-    })).to.throw("valid HTTPS folder URL");
+    })).to.throw("valid HTTPS directory URL");
   });
 
   it("accepts a clean HTTPS directory URL", function () {
