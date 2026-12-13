@@ -53,6 +53,12 @@ Before generating collection metadata, place the final 1,000 image files at `ima
 
 The generator requires `SUPPLY_MODEL_APPROVED=true` and preflights all 1,000 artwork files before writing metadata. The deploy script has the same approval gate. The approval flag is a local configuration safeguard; it does not verify artwork, wallet control, metadata hosting, or legal rights.
 
+## Current asset inventory check
+
+A repository-tree inspection on 2026-12-13 found no `images/000.png`–`images/999.png` artwork files and no generated `metadata/*.json` files. The generator therefore cannot produce a publishable collection yet; it intentionally stops before writing metadata when any artwork is missing. This is an inventory check of the repair branch, not a claim that no artwork exists in the owner's Library, phone, or other storage.
+
+The five concept names and edition ranges are covered by automated unit tests. Before metadata generation, each final image must be matched to the correct design and checked for the recurring crowned DC signature, correct visual identity, and usage rights.
+
 ## Deployment safety
 
 Deployment requires explicit environment values:
