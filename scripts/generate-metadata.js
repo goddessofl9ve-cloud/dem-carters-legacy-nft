@@ -4,16 +4,18 @@ const path = require("path");
 const MAX_SUPPLY = 500;
 const IMAGE_BASE_URI = process.env.IMAGE_BASE_URI;
 
-const THEMES = [
-  { start: 0, end: 99, name: "Founder's Place", edition: "Genesis", rarity: "Legendary", color: "Black and Gold", description: "The foundation of the movement: confidence, family, and a legacy built different." },
-  { start: 100, end: 199, name: "Gold Legacy", edition: "Premium", rarity: "Epic", color: "Gold", description: "A celebration of growth, ambition, and generational possibility." },
-  { start: 200, end: 299, name: "Beyond Limits", edition: "Visionary", rarity: "Rare", color: "Midnight Black", description: "For visionaries who keep creating beyond conventional limits." },
-  { start: 300, end: 399, name: "Made to Impact", edition: "Dynamic", rarity: "Uncommon", color: "Hot Pink and Gold", description: "A tribute to creators who turn bold ideas into meaningful impact." },
-  { start: 400, end: 499, name: "Legacy Loading", edition: "Evolution", rarity: "Common", color: "Royal Black and Pink", description: "The story continues: love, growth, and prosperity for generations ahead." }
+// Provisional 100-token allocation per concept, derived from the current
+// 500-token contract cap. This is not a final edition promise.
+const CONCEPTS = [
+  { start: 0, end: 99, name: "BUILT DIFFERENT", description: "A statement of individuality, confidence, and the courage to build a path that is unmistakably your own." },
+  { start: 100, end: 199, name: "KING MENTALITY", description: "A reminder to lead with discipline, responsibility, vision, and respect." },
+  { start: 200, end: 299, name: "BEYOND LIMITS", description: "A tribute to imagination, resilience, and creating beyond yesterday's boundaries." },
+  { start: 300, end: 399, name: "MADE TO IMPACT", description: "A celebration of purposeful creativity, positive influence, and meaningful contribution." },
+  { start: 400, end: 499, name: "LEGACY LOADING", description: "A symbol of patience, growth, family, and building something that can outlast the moment." }
 ];
 
-function themeFor(tokenId) {
-  return THEMES.find((theme) => tokenId >= theme.start && tokenId <= theme.end);
+function conceptFor(tokenId) {
+  return CONCEPTS.find((concept) => tokenId >= concept.start && tokenId <= concept.end);
 }
 
 function main() {
@@ -32,23 +34,23 @@ function main() {
       throw new Error(`Missing artwork: images/${filename}. Add all final artwork before generating metadata.`);
     }
 
-    const theme = themeFor(tokenId);
+    const concept = conceptFor(tokenId);
+    if (!concept) throw new Error(`No collection concept configured for token ${tokenId}.`);
+
     const metadata = {
-      name: `DEM CARTER'S PLACE #${String(tokenId).padStart(3, "0")} — ${theme.name}`,
-      description: theme.description,
+      name: `DEM CARTER'S ROYAL BRAND — ${concept.name} #${String(tokenId).padStart(3, "0")}`,
+      description: concept.description,
       image: IMAGE_BASE_URI + filename,
       attributes: [
-        { trait_type: "Theme", value: theme.name },
-        { trait_type: "Edition", value: theme.edition },
-        { trait_type: "Rarity", value: theme.rarity },
-        { trait_type: "Color Scheme", value: theme.color },
-        { trait_type: "Collection", value: "Built Different Legacy" },
-        { trait_type: "Signature", value: "Crowned DC emblem" }
+        { trait_type: "Concept", value: concept.name },
+        { trait_type: "Collection", value: "DEM CARTER'S ROYAL BRAND" },
+        { trait_type: "Creative signature", value: "Crowned DC emblem" }
       ],
       properties: {
         creators: ["DEM CARTER'S ROYAL BRAND"],
-        collection: "Built Different Legacy",
-        maxSupply: MAX_SUPPLY
+        collection: "DEM CARTER'S ROYAL BRAND",
+        conceptAllocation: "Provisional 100-token group; not a final edition statement",
+        configuredSupplyCap: MAX_SUPPLY
       }
     };
 
