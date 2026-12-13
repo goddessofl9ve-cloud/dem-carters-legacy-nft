@@ -22,21 +22,37 @@ function main() {
   if (process.env.SUPPLY_MODEL_APPROVED !== "true") {
     throw new Error("Metadata generation is locked until the owner confirms the total supply and per-concept edition allocation. The recovered records contain conflicting 500-piece and 1/200-per-design notations.");
   }
-  if (!IMAGE_BASE_URI || !IMAGE_BASE_URI.startsWith("https://") || !IMAGE_BASE_URI.endsWith("/")) {
-    throw new Error("Set IMAGE_BASE_URI to the HTTPS folder containing the final NFT artwork, ending in /.");
+  let imageBase;
+  try {
+    imageBase = new URL(IMAGE_BASE_URI);
+  } catch {
+    throw new Error("Set IMAGE_BASE_URI to a valid HTTPS folder URL containing the final NFT artwork.");
+  }
+  if (imageBase.protocol !== "https:" || !IMAGE_BASE_URI.endsWith("/") || imageBase.search || imageBase.hash) {
+    throw new Error("IMAGE_BASE_URI must be a clean HTTPS directory URL ending in /, without query parameters or fragments.");
   }
 
   const imageDir = path.join(__dirname, "..", "images");
   const metadataDir = path.join(__dirname, "..", "metadata");
+
+  // Preflight the complete artwork set before writing anything. This avoids
+  // leaving a misleading partial metadata directory when an image is absent.
+  const artworkFiles = Array.from({ length: MAX_SUPPLY }, (_, tokenId) =>
+    `${String(tokenId).padStart(3, "0")}.png`
+  );
+  const missingArtwork = artworkFiles.filter((filename) =>
+    !fs.existsSync(path.join(imageDir, filename))
+  );
+  if (missingArtwork.length > 0) {
+    throw new Error(
+      `Artwork preflight failed: ${missingArtwork.length} file(s) missing. First missing: images/${missingArtwork[0]}. No metadata files were written.`
+    );
+  }
+
   fs.mkdirSync(metadataDir, { recursive: true });
 
   for (let tokenId = 0; tokenId < MAX_SUPPLY; tokenId++) {
-    const filename = `${String(tokenId).padStart(3, "0")}.png`;
-    const localImage = path.join(imageDir, filename);
-    if (!fs.existsSync(localImage)) {
-      throw new Error(`Missing artwork: images/${filename}. Add all final artwork before generating metadata.`);
-    }
-
+    const filename = artworkFiles[tokenId];
     const concept = conceptFor(tokenId);
     if (!concept) throw new Error(`No collection concept configured for token ${tokenId}.`);
 
