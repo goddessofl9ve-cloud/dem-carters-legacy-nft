@@ -3,11 +3,11 @@ const { validateMetadataConfig, validateHttpsDirectoryUri } = require("../script
 const { MAX_SUPPLY, CONCEPTS, conceptFor } = require("../scripts/generate-metadata");
 
 describe("metadata configuration safety", function () {
-  it("keeps metadata generation locked until the supply model is approved", function () {
+  it("keeps metadata generation locked until the approved supply model is confirmed", function () {
     expect(() => validateMetadataConfig({
       approved: "false",
       imageBaseUri: "https://example.com/images/"
-    })).to.throw("Metadata generation is locked until the owner confirms the total supply and per-concept edition allocation.");
+    })).to.throw("Metadata generation is locked until the owner confirms the approved 1,000-token supply and 200-edition allocation for each of the five concepts.");
   });
 
   it("maps all five designs to exactly 200 editions across token IDs 0-999", function () {
