@@ -1,0 +1,20 @@
+{
+  "name": "dem-carters-built-different-legacy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DEM CARTER'S PLACE — Built Different Legacy NFT contracts and tooling",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:local-mint": "hardhat run scripts/local-deploy-mint.js",
+    "metadata": "node scripts/generate-metadata.js",
+    "deploy:testnet": "hardhat run scripts/deploy.js --network polygonAmoy",
+    "deploy:polygon": "hardhat run scripts/deploy.js --network polygon"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.0.2",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.17"
+  }
+}
