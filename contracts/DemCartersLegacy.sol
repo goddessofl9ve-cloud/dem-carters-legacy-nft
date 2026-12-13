@@ -11,7 +11,7 @@ import "@openzeppelin/contracts/utils/Strings.sol";
 contract DemCartersLegacy is ERC721, ERC721Royalty, Ownable {
     using Strings for uint256;
 
-    uint256 public constant MAX_SUPPLY = 500;
+    uint256 public constant MAX_SUPPLY = 1000;
     uint256 public constant MAX_BATCH_SIZE = 50;
     uint96 public constant ROYALTY_BPS = 800; // 8% (ERC-2981 basis points)
 
