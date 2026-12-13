@@ -1,6 +1,9 @@
 const { expect } = require("chai");
-const { validateMetadataConfig, validateHttpsDirectoryUri } = require("../scripts/metadata-config");
-const { MAX_SUPPLY, CONCEPTS, conceptFor } = require("../scripts/generate-metadata");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { validateMetadataConfig } = require("../scripts/metadata-config");
+const { MAX_SUPPLY, CONCEPTS, conceptFor, validateArtworkFiles } = require("../scripts/generate-metadata");
 
 describe("metadata configuration safety", function () {
   it("keeps metadata generation locked until the approved supply model is confirmed", function () {
@@ -27,6 +30,42 @@ describe("metadata configuration safety", function () {
     expect(conceptFor(800).name).to.equal("LEGACY LOADING");
     expect(conceptFor(999).name).to.equal("LEGACY LOADING");
     expect(conceptFor(1000)).to.equal(undefined);
+  });
+
+  it("rejects an incomplete artwork set before metadata generation", function () {
+    const imageDir = fs.mkdtempSync(path.join(os.tmpdir(), "dem-carters-artwork-"));
+    try {
+      expect(() => validateArtworkFiles(imageDir)).to.throw("file(s) missing");
+    } finally {
+      fs.rmSync(imageDir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects files that do not have the PNG signature", function () {
+    const imageDir = fs.mkdtempSync(path.join(os.tmpdir(), "dem-carters-artwork-"));
+    const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    try {
+      for (let tokenId = 0; tokenId < MAX_SUPPLY; tokenId++) {
+        fs.writeFileSync(path.join(imageDir, `${String(tokenId).padStart(3, "0")}.png`), pngSignature);
+      }
+      fs.writeFileSync(path.join(imageDir, "500.png"), Buffer.from("not a png"));
+      expect(() => validateArtworkFiles(imageDir)).to.throw("do not have a valid PNG signature");
+    } finally {
+      fs.rmSync(imageDir, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts a complete set with PNG signatures", function () {
+    const imageDir = fs.mkdtempSync(path.join(os.tmpdir(), "dem-carters-artwork-"));
+    const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    try {
+      for (let tokenId = 0; tokenId < MAX_SUPPLY; tokenId++) {
+        fs.writeFileSync(path.join(imageDir, `${String(tokenId).padStart(3, "0")}.png`), pngSignature);
+      }
+      expect(validateArtworkFiles(imageDir)).to.have.lengthOf(MAX_SUPPLY);
+    } finally {
+      fs.rmSync(imageDir, { recursive: true, force: true });
+    }
   });
 
   it("rejects a missing or malformed image base URL", function () {
