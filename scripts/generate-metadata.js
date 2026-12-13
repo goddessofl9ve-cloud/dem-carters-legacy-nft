@@ -1,109 +1,61 @@
 const fs = require("fs");
 const path = require("path");
 
-// Collection themes configuration
-const THEMES = {
-  1: { name: "Founder's Place", edition: "Genesis", rarity: "Legendary", range: [1, 100] },
-  2: { name: "Gold Legacy", edition: "Premium", rarity: "Epic", range: [101, 200] },
-  3: { name: "Beyond Limits", edition: "Visionary", rarity: "Rare", range: [201, 300] },
-  4: { name: "Made to Impact", edition: "Dynamic", rarity: "Uncommon", range: [301, 400] },
-  5: { name: "Legacy Loading", edition: "Evolution", rarity: "Common", range: [401, 500] }
-};
+const MAX_SUPPLY = 500;
+const IMAGE_BASE_URI = process.env.IMAGE_BASE_URI;
 
-const DESCRIPTIONS = {
-  1: "The foundation of the movement. Built Different for family legacy. Genesis edition.",
-  2: "Premium gold collection celebrating generational wealth and cultural legacy.",
-  3: "Visionary holders who see beyond conventional limits and boundaries.",
-  4: "Dynamic creators making tangible impact on culture and legacy.",
-  5: "The evolution continues. Building the future, loading the legacy."
-};
+const THEMES = [
+  { start: 0, end: 99, name: "Founder's Place", edition: "Genesis", rarity: "Legendary", color: "Black and Gold", description: "The foundation of the movement: confidence, family, and a legacy built different." },
+  { start: 100, end: 199, name: "Gold Legacy", edition: "Premium", rarity: "Epic", color: "Gold", description: "A celebration of growth, ambition, and generational possibility." },
+  { start: 200, end: 299, name: "Beyond Limits", edition: "Visionary", rarity: "Rare", color: "Midnight Black", description: "For visionaries who keep creating beyond conventional limits." },
+  { start: 300, end: 399, name: "Made to Impact", edition: "Dynamic", rarity: "Uncommon", color: "Hot Pink and Gold", description: "A tribute to creators who turn bold ideas into meaningful impact." },
+  { start: 400, end: 499, name: "Legacy Loading", edition: "Evolution", rarity: "Common", color: "Royal Black and Pink", description: "The story continues: love, growth, and prosperity for generations ahead." }
+];
 
-const TRAIT_COLORS = {
-  1: "Gold",
-  2: "Purple Gold",
-  3: "Midnight Black",
-  4: "Magenta Energy",
-  5: "Royal Purple"
-};
-
-function getThemeByTokenId(tokenId) {
-  for (const [key, theme] of Object.entries(THEMES)) {
-    if (tokenId >= theme.range[0] && tokenId <= theme.range[1]) {
-      return theme;
-    }
-  }
-  return THEMES[5];
-}
-
-function generateMetadata(tokenId) {
-  const theme = getThemeByTokenId(tokenId);
-  const imageUrl = `https://raw.githubusercontent.com/goddessofl9ve-cloud/dem-carters-legacy-nft/main/images/${String(tokenId).padStart(3, "0")}.png`;
-
-  return {
-    name: `DEM CARTER'S PLACE #${String(tokenId).padStart(3, "0")} — ${theme.name}`,
-    description: DESCRIPTIONS[Object.keys(THEMES).find(k => THEMES[k].name === theme.name)],
-    image: imageUrl,
-    external_url: "https://demcarters.com",
-    attributes: [
-      {
-        trait_type: "Theme",
-        value: theme.name
-      },
-      {
-        trait_type: "Edition",
-        value: theme.edition
-      },
-      {
-        trait_type: "Rarity",
-        value: theme.rarity
-      },
-      {
-        trait_type: "Color Scheme",
-        value: TRAIT_COLORS[Object.keys(THEMES).find(k => THEMES[k].name === theme.name)]
-      },
-      {
-        trait_type: "Legacy Collection",
-        value: "DEM CARTER'S PLACE"
-      },
-      {
-        trait_type: "Royalty Beneficiary",
-        value: "THE CARTERS FAMILY REVOCABLE LIVING TRUST"
-      }
-    ],
-    properties: {
-      creators: ["DEM CARTER'S BRAND"],
-      collection: "Built Different Legacy Collection",
-      maxSupply: 500
-    }
-  };
+function themeFor(tokenId) {
+  return THEMES.find((theme) => tokenId >= theme.start && tokenId <= theme.end);
 }
 
 function main() {
-  console.log("🎨 Generating metadata for 500 NFTs...");
-
-  const metadataDir = path.join(__dirname, "../metadata");
-  if (!fs.existsSync(metadataDir)) {
-    fs.mkdirSync(metadataDir, { recursive: true });
+  if (!IMAGE_BASE_URI || !IMAGE_BASE_URI.startsWith("https://") || !IMAGE_BASE_URI.endsWith("/")) {
+    throw new Error("Set IMAGE_BASE_URI to the HTTPS folder containing the final NFT artwork, ending in /.");
   }
 
-  // Generate metadata for all 500 tokens
-  for (let tokenId = 0; tokenId < 500; tokenId++) {
-    const metadata = generateMetadata(tokenId);
-    const filename = path.join(metadataDir, `${tokenId}.json`);
-    fs.writeFileSync(filename, JSON.stringify(metadata, null, 2));
+  const imageDir = path.join(__dirname, "..", "images");
+  const metadataDir = path.join(__dirname, "..", "metadata");
+  fs.mkdirSync(metadataDir, { recursive: true });
 
-    if ((tokenId + 1) % 50 === 0) {
-      console.log(`✓ Generated ${tokenId + 1}/500 metadata files`);
+  for (let tokenId = 0; tokenId < MAX_SUPPLY; tokenId++) {
+    const filename = `${String(tokenId).padStart(3, "0")}.png`;
+    const localImage = path.join(imageDir, filename);
+    if (!fs.existsSync(localImage)) {
+      throw new Error(`Missing artwork: images/${filename}. Add all final artwork before generating metadata.`);
     }
+
+    const theme = themeFor(tokenId);
+    const metadata = {
+      name: `DEM CARTER'S PLACE #${String(tokenId).padStart(3, "0")} — ${theme.name}`,
+      description: theme.description,
+      image: IMAGE_BASE_URI + filename,
+      attributes: [
+        { trait_type: "Theme", value: theme.name },
+        { trait_type: "Edition", value: theme.edition },
+        { trait_type: "Rarity", value: theme.rarity },
+        { trait_type: "Color Scheme", value: theme.color },
+        { trait_type: "Collection", value: "Built Different Legacy" },
+        { trait_type: "Signature", value: "Crowned DC emblem" }
+      ],
+      properties: {
+        creators: ["DEM CARTER'S ROYAL BRAND"],
+        collection: "Built Different Legacy",
+        maxSupply: MAX_SUPPLY
+      }
+    };
+
+    fs.writeFileSync(path.join(metadataDir, `${tokenId}.json`), JSON.stringify(metadata, null, 2) + "\n");
   }
 
-  console.log(`\n✅ Metadata generation complete!`);
-  console.log(`📁 All files saved to: ${metadataDir}`);
-  console.log(`\n📊 Distribution:`);
-  Object.entries(THEMES).forEach(([key, theme]) => {
-    const count = theme.range[1] - theme.range[0] + 1;
-    console.log(`   ${theme.name}: ${count} NFTs (${theme.rarity})`);
-  });
+  console.log(`Generated ${MAX_SUPPLY} metadata files after validating all artwork files.`);
 }
 
 main();
