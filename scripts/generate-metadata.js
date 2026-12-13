@@ -72,4 +72,6 @@ function main() {
   console.log(`Generated ${MAX_SUPPLY} metadata files after validating all artwork files.`);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { MAX_SUPPLY, CONCEPTS, conceptFor };
