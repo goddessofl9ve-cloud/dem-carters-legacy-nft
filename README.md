@@ -46,7 +46,7 @@ The local mint script refuses to run on public networks. Its sample mint is a lo
 
 Before generating the full collection metadata, place the final 500 image files at `images/000.png` through `images/499.png`. Set `IMAGE_BASE_URI` to the HTTPS directory containing those exact files, ending with a slash, then run `npm run metadata`.
 
-The generator intentionally stops if artwork is missing. It does not invent images or point token metadata at placeholder art. Metadata is generated with token IDs 0–499 to match the contract.
+The generator intentionally stops unless `SUPPLY_MODEL_APPROVED=true` is set after the owner confirms the final total supply and per-concept edition allocation; it also stops if artwork is missing. The deploy script has the same supply-approval gate. Do not set this flag while the recovered 500-piece and 1/200-per-design records remain unresolved. The current contract and generator still carry a provisional 500-token cap and 100-token-per-concept mapping, not an approved edition plan. They must be updated together if the owner chooses a different supply.
 
 ## Deployment safety
 
@@ -56,7 +56,7 @@ Deployment requires explicit environment values:
 - `POLYGON_AMOY_RPC_URL` and/or `POLYGON_RPC_URL`
 - `DEPLOYER_PRIVATE_KEY`: use a dedicated deployment wallet; never commit this value.
 
-The deploy script allows only local Hardhat, Polygon Amoy (chain ID 80002), or Polygon PoS (chain ID 137). Polygon mainnet deployment is additionally locked unless `DEPLOY_MAINNET_CONFIRMATION=I_HAVE_VERIFIED_POLYGON_MAINNET_DEPLOYMENT_DETAILS` is explicitly set. This lock is a safety check, not a substitute for reviewing the supply conflict, artwork, metadata, wallet, launch terms, and transaction details. Do not set the confirmation value until those decisions are complete.
+The deploy script first requires `SUPPLY_MODEL_APPROVED=true`, then allows only local Hardhat, Polygon Amoy (chain ID 80002), or Polygon PoS (chain ID 137). Polygon mainnet deployment is additionally locked unless `DEPLOY_MAINNET_CONFIRMATION=I_HAVE_VERIFIED_POLYGON_MAINNET_DEPLOYMENT_DETAILS` is explicitly set. This lock is a safety check, not a substitute for reviewing the supply conflict, artwork, metadata, wallet, launch terms, and transaction details. Do not set the confirmation value until those decisions are complete.
 
 Do not deploy to Polygon mainnet, mint for sale, announce availability, or promise utility until the contract, royalty recipient, final artwork, metadata hosting, terms/license, supply, price, and buyer benefits have been reviewed. Never share a wallet recovery phrase or private key.
 
