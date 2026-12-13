@@ -14,17 +14,19 @@ A planned ERC-721 collection from **DEM CARTER'S ROYAL BRAND**, centered on conf
 
 **Important:** ERC-2981 communicates royalty information to marketplaces; it does not force every marketplace or buyer to pay royalties. The named royalty receiver must be verified and controlled by the intended recipient before deployment.
 
-## Collection themes
+## Recovered collection concepts
 
-| Token IDs | Theme | Rarity label |
-|---|---|---|
-| 0–99 | Founder's Place | Legendary |
-| 100–199 | Gold Legacy | Epic |
-| 200–299 | Beyond Limits | Rare |
-| 300–399 | Made to Impact | Uncommon |
-| 400–499 | Legacy Loading | Common |
+The recovered project evidence records these five artwork concepts:
 
-Rarity labels are collection design labels, not a promise of market value.
+1. BUILT DIFFERENT
+2. KING MENTALITY
+3. BEYOND LIMITS
+4. MADE TO IMPACT
+5. LEGACY LOADING
+
+The metadata generator now uses these exact concept names and no longer invents rarity tiers. Its current 500-token code configuration groups 100 token IDs under each concept as a provisional technical allocation only.
+
+**Supply conflict requiring owner confirmation:** recovered showcase artwork displays an edition notation of `1/200` on each of the five designs, which could imply 1,000 total pieces. The current contract cap is 500. Neither the poster notation nor a code constant proves an approved or minted supply. Do not deploy or publish final metadata until the intended per-design and total supply are confirmed and the contract, artwork, and metadata are made consistent.
 
 ## Setup
 
