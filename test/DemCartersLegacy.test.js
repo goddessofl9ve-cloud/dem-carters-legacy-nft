@@ -84,6 +84,6 @@ describe("DemCartersLegacy", function () {
     const Factory = await ethers.getContractFactory("DemCartersLegacy");
     const [owner] = await ethers.getSigners();
     await expect(Factory.deploy(ethers.ZeroAddress, "https://example.com/")).to.be.revertedWith("Royalty receiver is zero");
-    await expect(Factory.deploy(owner.address, "")).to.be.revertedWith("Metadata URI is empty");
+    await expect(Factory.deploy(owner.address, "")).to.be.revertedWith("Metadata URI must be HTTPS directory");
   });
 });
