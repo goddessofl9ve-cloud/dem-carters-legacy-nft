@@ -24,11 +24,24 @@ contract DemCartersLegacy is ERC721, ERC721Royalty, Ownable {
         Ownable(msg.sender)
     {
         require(royaltyReceiver != address(0), "Royalty receiver is zero");
-        require(bytes(metadataBaseURI).length > 0, "Metadata URI is empty");
+        require(_isHttpsDirectoryURI(metadataBaseURI), "Metadata URI must be HTTPS directory");
 
         TRUST_ADDRESS = royaltyReceiver;
         _metadataBaseURI = metadataBaseURI;
         _setDefaultRoyalty(royaltyReceiver, ROYALTY_BPS);
+    }
+
+    function _isHttpsDirectoryURI(string memory uri) private pure returns (bool) {
+        bytes memory value = bytes(uri);
+        if (value.length < 9 || value[value.length - 1] != bytes1("/")) return false;
+        return value[0] == bytes1("h")
+            && value[1] == bytes1("t")
+            && value[2] == bytes1("t")
+            && value[3] == bytes1("p")
+            && value[4] == bytes1("s")
+            && value[5] == bytes1(":")
+            && value[6] == bytes1("/")
+            && value[7] == bytes1("/");
     }
 
     function safeMint(address to) external onlyOwner returns (uint256 tokenId) {
