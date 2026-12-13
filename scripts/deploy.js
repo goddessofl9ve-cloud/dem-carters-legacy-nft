@@ -13,6 +13,9 @@ async function main() {
   const royaltyReceiver = process.env.TRUST_WALLET_ADDRESS;
   const metadataBaseURI = process.env.METADATA_BASE_URI;
 
+  if (process.env.SUPPLY_MODEL_APPROVED !== "true") {
+    throw new Error("Deployment is locked until the owner confirms the total supply and per-concept edition allocation.");
+  }
   if (!royaltyReceiver || !hre.ethers.isAddress(royaltyReceiver) || royaltyReceiver === hre.ethers.ZeroAddress) {
     throw new Error("Set TRUST_WALLET_ADDRESS to the independently verified royalty receiver address.");
   }
