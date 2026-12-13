@@ -1,5 +1,5 @@
 const { expect } = require("chai");
-const { validateMetadataConfig } = require("../scripts/metadata-config");
+const { validateMetadataConfig, validateHttpsDirectoryUri } = require("../scripts/metadata-config");
 
 describe("metadata configuration safety", function () {
   it("keeps metadata generation locked until the supply model is approved", function () {
