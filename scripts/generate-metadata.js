@@ -18,17 +18,7 @@ function conceptFor(tokenId) {
   return CONCEPTS.find((concept) => tokenId >= concept.start && tokenId <= concept.end);
 }
 
-function main() {
-  validateMetadataConfig({
-    approved: process.env.SUPPLY_MODEL_APPROVED,
-    imageBaseUri: IMAGE_BASE_URI
-  });
-
-  const imageDir = path.join(__dirname, "..", "images");
-  const metadataDir = path.join(__dirname, "..", "metadata");
-
-  // Preflight the complete artwork set before writing anything. This avoids
-  // leaving a misleading partial metadata directory when an image is absent.
+function validateArtworkFiles(imageDir) {
   const artworkFiles = Array.from({ length: MAX_SUPPLY }, (_, tokenId) =>
     `${String(tokenId).padStart(3, "0")}.png`
   );
@@ -40,6 +30,38 @@ function main() {
       `Artwork preflight failed: ${missingArtwork.length} file(s) missing. First missing: images/${missingArtwork[0]}. No metadata files were written.`
     );
   }
+
+  const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const invalidArtwork = artworkFiles.filter((filename) => {
+    const file = fs.openSync(path.join(imageDir, filename), "r");
+    try {
+      const header = Buffer.alloc(8);
+      const bytesRead = fs.readSync(file, header, 0, 8, 0);
+      return bytesRead !== 8 || !header.equals(pngSignature);
+    } finally {
+      fs.closeSync(file);
+    }
+  });
+  if (invalidArtwork.length > 0) {
+    throw new Error(
+      `Artwork preflight failed: ${invalidArtwork.length} file(s) do not have a valid PNG signature. First invalid: images/${invalidArtwork[0]}. No metadata files were written.`
+    );
+  }
+
+  return artworkFiles;
+}
+
+function main() {
+  validateMetadataConfig({
+    approved: process.env.SUPPLY_MODEL_APPROVED,
+    imageBaseUri: IMAGE_BASE_URI
+  });
+
+  const imageDir = path.join(__dirname, "..", "images");
+  const metadataDir = path.join(__dirname, "..", "metadata");
+
+  // Validate the complete artwork set before writing any metadata.
+  const artworkFiles = validateArtworkFiles(imageDir);
 
   fs.mkdirSync(metadataDir, { recursive: true });
 
@@ -74,4 +96,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { MAX_SUPPLY, CONCEPTS, conceptFor };
+module.exports = { MAX_SUPPLY, CONCEPTS, conceptFor, validateArtworkFiles };
