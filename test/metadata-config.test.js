@@ -137,7 +137,7 @@ describe("metadata configuration safety", function () {
         fs.writeFileSync(path.join(imageDir, `${String(tokenId).padStart(3, "0")}.png`), pngSignature);
       }
       expect(() => generateMetadata({ imageDir, metadataDir, imageBaseUri: "http://not-secure.example/royal-nfts/" }))
-        .to.throw("Generated image URL is invalid");
+        .to.throw("clean HTTPS directory URL");
       expect(fs.readFileSync(path.join(metadataDir, "keep.json"), "utf8")).to.equal('{"keep":true}\n');
       expect(fs.readdirSync(rootDir).filter((name) => name.startsWith(".metadata-staging-"))).to.have.lengthOf(0);
     } finally {
