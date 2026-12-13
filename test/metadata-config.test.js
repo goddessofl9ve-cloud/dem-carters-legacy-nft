@@ -7,7 +7,7 @@ describe("metadata configuration safety", function () {
     expect(() => validateMetadataConfig({
       approved: "false",
       imageBaseUri: "https://example.com/images/"
-    })).to.throw("locked until SUPPLY_MODEL_APPROVED=true");
+    })).to.throw("Metadata generation is locked until the owner confirms the total supply and per-concept edition allocation.");
   });
 
   it("maps all five designs to exactly 200 editions across token IDs 0-999", function () {
