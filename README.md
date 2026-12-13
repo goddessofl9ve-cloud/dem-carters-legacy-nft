@@ -26,7 +26,7 @@ The recovered project evidence records these five artwork concepts:
 
 The metadata generator now uses these exact concept names and no longer invents rarity tiers. Its current 500-token code configuration groups 100 token IDs under each concept as a provisional technical allocation only.
 
-**Supply conflict requiring owner confirmation:** recovered showcase artwork displays an edition notation of `1/200` on each of the five designs, which could imply 1,000 total pieces. The current contract cap is 500. Neither the poster notation nor a code constant proves an approved or minted supply. Do not deploy or publish final metadata until the intended per-design and total supply are confirmed and the contract, artwork, and metadata are made consistent.
+**Supply notation requiring owner confirmation:** the recovered archive includes a collection poster labeled “500 pieces” and separate artwork/evidence showing `1/200` on each of five designs. Those statements do not reconcile on their own: `1/200` could be a design mockup or imply 1,000 pieces if applied to every design. The contract retains a 500-token cap, but neither a poster nor a code constant proves approved or minted supply. Confirm the intended per-design and total supply before deployment or publishing final metadata.
 
 ## Setup
 
@@ -57,6 +57,10 @@ Deployment requires explicit environment values:
 - `DEPLOYER_PRIVATE_KEY`: use a dedicated deployment wallet; never commit this value.
 
 Do not deploy to Polygon mainnet, mint for sale, announce availability, or promise utility until the contract, royalty recipient, final artwork, metadata hosting, terms/license, supply, price, and buyer benefits have been reviewed. Never share a wallet recovery phrase or private key.
+
+## Dependency maintenance
+
+Dependabot is configured to propose weekly npm and GitHub Actions dependency updates. The current CI install reported dependency audit findings; review each proposed update and retest before merging. Do not run forced upgrades blindly.
 
 ## Verification status
 
