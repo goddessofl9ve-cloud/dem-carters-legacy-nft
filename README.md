@@ -56,6 +56,8 @@ Deployment requires explicit environment values:
 - `POLYGON_AMOY_RPC_URL` and/or `POLYGON_RPC_URL`
 - `DEPLOYER_PRIVATE_KEY`: use a dedicated deployment wallet; never commit this value.
 
+The deploy script allows only local Hardhat, Polygon Amoy (chain ID 80002), or Polygon PoS (chain ID 137). Polygon mainnet deployment is additionally locked unless `DEPLOY_MAINNET_CONFIRMATION=I_HAVE_VERIFIED_POLYGON_MAINNET_DEPLOYMENT_DETAILS` is explicitly set. This lock is a safety check, not a substitute for reviewing the supply conflict, artwork, metadata, wallet, launch terms, and transaction details. Do not set the confirmation value until those decisions are complete.
+
 Do not deploy to Polygon mainnet, mint for sale, announce availability, or promise utility until the contract, royalty recipient, final artwork, metadata hosting, terms/license, supply, price, and buyer benefits have been reviewed. Never share a wallet recovery phrase or private key.
 
 ## Dependency maintenance
