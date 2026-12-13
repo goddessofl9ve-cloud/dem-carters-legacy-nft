@@ -54,6 +54,21 @@ describe("DemCartersLegacy", function () {
     expect(await contract.remainingSupply()).to.equal(0n);
   });
 
+  it("advertises ERC-721 and ERC-2981 interfaces and rejects unknown token URIs", async function () {
+    const { contract } = await deploy();
+    expect(await contract.supportsInterface("0x80ac58cd")).to.equal(true); // ERC-721
+    expect(await contract.supportsInterface("0x2a55205a")).to.equal(true); // ERC-2981
+    await expect(contract.tokenURI(0)).to.be.revertedWith("Token does not exist");
+  });
+
+  it("reverts an entire batch if a later recipient is invalid", async function () {
+    const { contract, other } = await deploy();
+    await expect(contract.batchMint([other.address, ethers.ZeroAddress]))
+      .to.be.revertedWith("Recipient is zero");
+    expect(await contract.totalMinted()).to.equal(0n);
+    expect(await contract.remainingSupply()).to.equal(500n);
+  });
+
   it("rejects zero royalty receiver and empty metadata URI", async function () {
     const Factory = await ethers.getContractFactory("DemCartersLegacy");
     const [owner] = await ethers.getSigners();
