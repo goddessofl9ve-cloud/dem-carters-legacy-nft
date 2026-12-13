@@ -9,6 +9,18 @@ describe("DemCartersLegacy", function () {
     return { contract, owner, receiver, other };
   }
 
+
+  it("rejects metadata URIs that are not HTTPS directories", async function () {
+    const [owner, receiver] = await ethers.getSigners();
+    const Factory = await ethers.getContractFactory("DemCartersLegacy");
+    await expect(Factory.deploy(receiver.address, "http://example.com/metadata/"))
+      .to.be.revertedWith("Metadata URI must be HTTPS directory");
+    await expect(Factory.deploy(receiver.address, "https://example.com/metadata"))
+      .to.be.revertedWith("Metadata URI must be HTTPS directory");
+    await expect(Factory.deploy(receiver.address, ""))
+      .to.be.revertedWith("Metadata URI must be HTTPS directory");
+  });
+
   it("sets collection identity, royalty receiver, and 1,000-token cap", async function () {
     const { contract, receiver } = await deploy();
     expect(await contract.name()).to.equal("DEM CARTER'S PLACE - Built Different Legacy");
