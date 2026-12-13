@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { validateMetadataConfig } = require("./metadata-config");
+const { validateMetadataConfig, validateHttpsDirectoryUri } = require("./metadata-config");
 
 const MAX_SUPPLY = 1000;
 const IMAGE_BASE_URI = process.env.IMAGE_BASE_URI;
@@ -104,6 +104,8 @@ function validateGeneratedMetadata(metadata, tokenId, imageBaseUri) {
 // documents have been written and read back successfully. Existing metadata
 // remains in place if generation or validation fails.
 function generateMetadata({ imageDir, metadataDir, imageBaseUri }) {
+  // Keep this exported function safe even when called outside the CLI entry point.
+  validateHttpsDirectoryUri(imageBaseUri, "IMAGE_BASE_URI");
   validateArtworkFiles(imageDir);
   const parentDir = path.dirname(metadataDir);
   fs.mkdirSync(parentDir, { recursive: true });
