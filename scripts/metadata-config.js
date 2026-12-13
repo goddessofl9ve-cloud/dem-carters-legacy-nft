@@ -12,6 +12,7 @@ function validateMetadataConfig({ approved, imageBaseUri }) {
 
   if (
     imageBase.protocol !== "https:" ||
+    !/^https:\/\/[^/?#]+\//i.test(imageBaseUri) ||
     !imageBase.hostname ||
     imageBase.username ||
     imageBase.password ||
