@@ -35,7 +35,7 @@ async function main() {
   console.log("Deployer:", deployer.address);
   console.log("Royalty receiver:", royaltyReceiver);
   console.log("Metadata base URI:", metadataBaseURI);
-  console.log("Supply cap: 500 | ERC-2981 royalty: 8%");
+  console.log("Supply cap: 1,000 (200 per approved concept) | ERC-2981 royalty: 8%");
   console.log("No NFTs will be minted by this script.");
 
   const Factory = await hre.ethers.getContractFactory("DemCartersLegacy");
@@ -53,7 +53,8 @@ async function main() {
     deployer: deployer.address,
     royaltyReceiver,
     royaltyBasisPoints: 800,
-    maxSupply: 500,
+    maxSupply: 1000,
+    editionsPerConcept: 200,
     metadataBaseURI,
     deploymentTransaction: tx ? tx.hash : null,
     warning: "Deployment record only. This script does not mint tokens."
