@@ -100,4 +100,49 @@ describe("metadata configuration safety", function () {
       })).to.throw("clean HTTPS directory URL");
     });
   });
+
+  it("writes a complete validated metadata set and correct image references", function () {
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "dem-carters-generation-"));
+    const imageDir = path.join(rootDir, "images");
+    const metadataDir = path.join(rootDir, "metadata");
+    const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    fs.mkdirSync(imageDir);
+    try {
+      for (let tokenId = 0; tokenId < MAX_SUPPLY; tokenId++) {
+        fs.writeFileSync(path.join(imageDir, `${String(tokenId).padStart(3, "0")}.png`), pngSignature);
+      }
+      expect(generateMetadata({ imageDir, metadataDir, imageBaseUri: "https://cdn.example.com/royal-nfts/" })).to.equal(MAX_SUPPLY);
+      expect(fs.readdirSync(metadataDir)).to.have.lengthOf(MAX_SUPPLY);
+      const first = JSON.parse(fs.readFileSync(path.join(metadataDir, "0.json"), "utf8"));
+      const last = JSON.parse(fs.readFileSync(path.join(metadataDir, "999.json"), "utf8"));
+      expect(first.image).to.equal("https://cdn.example.com/royal-nfts/000.png");
+      expect(first.attributes.find((item) => item.trait_type === "Edition").value).to.equal("1 of 200");
+      expect(last.image).to.equal("https://cdn.example.com/royal-nfts/999.png");
+      expect(last.attributes.find((item) => item.trait_type === "Edition").value).to.equal("200 of 200");
+    } finally {
+      fs.rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves existing metadata if staged generation fails validation", function () {
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "dem-carters-rollback-"));
+    const imageDir = path.join(rootDir, "images");
+    const metadataDir = path.join(rootDir, "metadata");
+    const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    fs.mkdirSync(imageDir);
+    fs.mkdirSync(metadataDir);
+    fs.writeFileSync(path.join(metadataDir, "keep.json"), '{"keep":true}\n');
+    try {
+      for (let tokenId = 0; tokenId < MAX_SUPPLY; tokenId++) {
+        fs.writeFileSync(path.join(imageDir, `${String(tokenId).padStart(3, "0")}.png`), pngSignature);
+      }
+      expect(() => generateMetadata({ imageDir, metadataDir, imageBaseUri: "http://not-secure.example/royal-nfts/" }))
+        .to.throw("Generated image URL is invalid");
+      expect(fs.readFileSync(path.join(metadataDir, "keep.json"), "utf8")).to.equal('{"keep":true}\n');
+      expect(fs.readdirSync(rootDir).filter((name) => name.startsWith(".metadata-staging-"))).to.have.lengthOf(0);
+    } finally {
+      fs.rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
 });
