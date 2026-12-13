@@ -51,49 +51,130 @@ function validateArtworkFiles(imageDir) {
   return artworkFiles;
 }
 
+function buildMetadata(tokenId, imageBaseUri) {
+  const concept = conceptFor(tokenId);
+  if (!concept) throw new Error(`No collection concept configured for token ${tokenId}.`);
+  const filename = `${String(tokenId).padStart(3, "0")}.png`;
+  return {
+    name: `DEM CARTER'S ROYAL BRAND — ${concept.name} #${String(tokenId).padStart(3, "0")}`,
+    description: concept.description,
+    image: imageBaseUri + filename,
+    attributes: [
+      { trait_type: "Concept", value: concept.name },
+      { trait_type: "Edition", value: `${tokenId - concept.start + 1} of 200` },
+      { trait_type: "Collection", value: "DEM CARTER'S ROYAL BRAND" },
+      { trait_type: "Creative signature", value: "Crowned DC emblem" }
+    ],
+    properties: {
+      creators: ["DEM CARTER'S ROYAL BRAND"],
+      collection: "DEM CARTER'S ROYAL BRAND",
+      approvedEditionSizePerConcept: 200,
+      approvedCollectionSupply: MAX_SUPPLY
+    }
+  };
+}
+
+function validateGeneratedMetadata(metadata, tokenId, imageBaseUri) {
+  const expected = buildMetadata(tokenId, imageBaseUri);
+  if (
+    !metadata ||
+    metadata.name !== expected.name ||
+    metadata.description !== expected.description ||
+    metadata.image !== expected.image ||
+    !Array.isArray(metadata.attributes) ||
+    metadata.attributes.length !== expected.attributes.length ||
+    metadata.attributes.some((attribute, index) =>
+      attribute.trait_type !== expected.attributes[index].trait_type ||
+      attribute.value !== expected.attributes[index].value
+    ) ||
+    metadata.properties?.approvedCollectionSupply !== MAX_SUPPLY ||
+    metadata.properties?.approvedEditionSizePerConcept !== 200
+  ) {
+    throw new Error(`Generated metadata validation failed for token ${tokenId}.`);
+  }
+
+  const imageUrl = new URL(metadata.image);
+  if (imageUrl.protocol !== "https:" || !imageUrl.pathname.endsWith(`.png`)) {
+    throw new Error(`Generated image URL is invalid for token ${tokenId}.`);
+  }
+  return true;
+}
+
+// Build in a sibling staging directory and swap only after all 1,000 JSON
+// documents have been written and read back successfully. Existing metadata
+// remains in place if generation or validation fails.
+function generateMetadata({ imageDir, metadataDir, imageBaseUri }) {
+  validateArtworkFiles(imageDir);
+  const parentDir = path.dirname(metadataDir);
+  fs.mkdirSync(parentDir, { recursive: true });
+  const stagingDir = fs.mkdtempSync(path.join(parentDir, ".metadata-staging-"));
+  const backupDir = `${metadataDir}.backup-${process.pid}`;
+  let movedExisting = false;
+
+  try {
+    for (let tokenId = 0; tokenId < MAX_SUPPLY; tokenId++) {
+      const metadata = buildMetadata(tokenId, imageBaseUri);
+      validateGeneratedMetadata(metadata, tokenId, imageBaseUri);
+      const outputPath = path.join(stagingDir, `${tokenId}.json`);
+      fs.writeFileSync(outputPath, JSON.stringify(metadata, null, 2) + "\n", { flag: "wx" });
+    }
+
+    const files = fs.readdirSync(stagingDir);
+    if (files.length !== MAX_SUPPLY) {
+      throw new Error(`Metadata staging validation failed: expected ${MAX_SUPPLY} files, found ${files.length}.`);
+    }
+    for (let tokenId = 0; tokenId < MAX_SUPPLY; tokenId++) {
+      const filePath = path.join(stagingDir, `${tokenId}.json`);
+      const parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
+      validateGeneratedMetadata(parsed, tokenId, imageBaseUri);
+    }
+
+    if (fs.existsSync(backupDir)) {
+      fs.rmSync(backupDir, { recursive: true, force: true });
+    }
+    if (fs.existsSync(metadataDir)) {
+      fs.renameSync(metadataDir, backupDir);
+      movedExisting = true;
+    }
+    try {
+      fs.renameSync(stagingDir, metadataDir);
+    } catch (error) {
+      if (movedExisting && !fs.existsSync(metadataDir)) {
+        fs.renameSync(backupDir, metadataDir);
+        movedExisting = false;
+      }
+      throw error;
+    }
+    if (movedExisting) fs.rmSync(backupDir, { recursive: true, force: true });
+    return MAX_SUPPLY;
+  } finally {
+    if (fs.existsSync(stagingDir)) fs.rmSync(stagingDir, { recursive: true, force: true });
+  }
+}
+
 function main() {
   validateMetadataConfig({
     approved: process.env.SUPPLY_MODEL_APPROVED,
     imageBaseUri: IMAGE_BASE_URI
   });
 
-  const imageDir = path.join(__dirname, "..", "images");
-  const metadataDir = path.join(__dirname, "..", "metadata");
-
-  // Validate the complete artwork set before writing any metadata.
-  const artworkFiles = validateArtworkFiles(imageDir);
-
-  fs.mkdirSync(metadataDir, { recursive: true });
-
-  for (let tokenId = 0; tokenId < MAX_SUPPLY; tokenId++) {
-    const filename = artworkFiles[tokenId];
-    const concept = conceptFor(tokenId);
-    if (!concept) throw new Error(`No collection concept configured for token ${tokenId}.`);
-
-    const metadata = {
-      name: `DEM CARTER'S ROYAL BRAND — ${concept.name} #${String(tokenId).padStart(3, "0")}`,
-      description: concept.description,
-      image: IMAGE_BASE_URI + filename,
-      attributes: [
-        { trait_type: "Concept", value: concept.name },
-        { trait_type: "Edition", value: `${tokenId - concept.start + 1} of 200` },
-        { trait_type: "Collection", value: "DEM CARTER'S ROYAL BRAND" },
-        { trait_type: "Creative signature", value: "Crowned DC emblem" }
-      ],
-      properties: {
-        creators: ["DEM CARTER'S ROYAL BRAND"],
-        collection: "DEM CARTER'S ROYAL BRAND",
-        approvedEditionSizePerConcept: 200,
-        approvedCollectionSupply: MAX_SUPPLY
-      }
-    };
-
-    fs.writeFileSync(path.join(metadataDir, `${tokenId}.json`), JSON.stringify(metadata, null, 2) + "\n");
-  }
-
-  console.log(`Generated ${MAX_SUPPLY} metadata files after validating all artwork files.`);
+  const rootDir = path.join(__dirname, "..");
+  const count = generateMetadata({
+    imageDir: path.join(rootDir, "images"),
+    metadataDir: path.join(rootDir, "metadata"),
+    imageBaseUri: IMAGE_BASE_URI
+  });
+  console.log(`Generated and validated ${count} metadata files; prior metadata was replaced only after the complete set passed validation.`);
 }
 
 if (require.main === module) main();
 
-module.exports = { MAX_SUPPLY, CONCEPTS, conceptFor, validateArtworkFiles };
+module.exports = {
+  MAX_SUPPLY,
+  CONCEPTS,
+  conceptFor,
+  validateArtworkFiles,
+  buildMetadata,
+  validateGeneratedMetadata,
+  generateMetadata
+};
