@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { validateMetadataConfig } = require("./metadata-config");
 
 const MAX_SUPPLY = 500;
 const IMAGE_BASE_URI = process.env.IMAGE_BASE_URI;
@@ -19,26 +20,10 @@ function conceptFor(tokenId) {
 }
 
 function main() {
-  if (process.env.SUPPLY_MODEL_APPROVED !== "true") {
-    throw new Error("Metadata generation is locked until the owner confirms the total supply and per-concept edition allocation. The recovered records contain conflicting 500-piece and 1/200-per-design notations.");
-  }
-  let imageBase;
-  try {
-    imageBase = new URL(IMAGE_BASE_URI);
-  } catch {
-    throw new Error("Set IMAGE_BASE_URI to a valid HTTPS folder URL containing the final NFT artwork.");
-  }
-  if (
-    imageBase.protocol !== "https:" ||
-    !imageBase.hostname ||
-    imageBase.username ||
-    imageBase.password ||
-    imageBase.search ||
-    imageBase.hash ||
-    !IMAGE_BASE_URI.endsWith("/")
-  ) {
-    throw new Error("IMAGE_BASE_URI must be a clean HTTPS directory URL ending in /, without credentials, query parameters, or fragments.");
-  }
+  validateMetadataConfig({
+    approved: process.env.SUPPLY_MODEL_APPROVED,
+    imageBaseUri: IMAGE_BASE_URI
+  });
 
   const imageDir = path.join(__dirname, "..", "images");
   const metadataDir = path.join(__dirname, "..", "metadata");
