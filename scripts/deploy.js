@@ -2,21 +2,34 @@ const hre = require("hardhat");
 const fs = require("fs");
 const path = require("path");
 
+const AMOY_CHAIN_ID = 80002n;
+const POLYGON_CHAIN_ID = 137n;
+const MAINNET_CONFIRMATION = "I_HAVE_VERIFIED_POLYGON_MAINNET_DEPLOYMENT_DETAILS";
+
 async function main() {
   const [deployer] = await hre.ethers.getSigners();
   const network = await hre.ethers.provider.getNetwork();
+  const chainId = network.chainId;
   const royaltyReceiver = process.env.TRUST_WALLET_ADDRESS;
   const metadataBaseURI = process.env.METADATA_BASE_URI;
 
   if (!royaltyReceiver || !hre.ethers.isAddress(royaltyReceiver) || royaltyReceiver === hre.ethers.ZeroAddress) {
-    throw new Error("Set TRUST_WALLET_ADDRESS to the verified royalty receiver address.");
+    throw new Error("Set TRUST_WALLET_ADDRESS to the independently verified royalty receiver address.");
   }
   if (!metadataBaseURI || !metadataBaseURI.startsWith("https://") || !metadataBaseURI.endsWith("/")) {
-    throw new Error("Set METADATA_BASE_URI to an HTTPS URL ending in /, for example https://example.com/metadata/.");
+    throw new Error("Set METADATA_BASE_URI to the HTTPS URL of the final hosted metadata directory, ending in /.");
+  }
+
+  if (chainId === POLYGON_CHAIN_ID) {
+    if (process.env.DEPLOY_MAINNET_CONFIRMATION !== MAINNET_CONFIRMATION) {
+      throw new Error("Polygon mainnet deployment is locked. After independently reviewing supply, artwork, metadata, receiver, and launch approvals, set DEPLOY_MAINNET_CONFIRMATION to the exact confirmation phrase documented in this script.");
+    }
+  } else if (chainId !== AMOY_CHAIN_ID && chainId !== 31337n && chainId !== 1337n) {
+    throw new Error(`Refusing deployment on unapproved chain ID ${chainId.toString()}.`);
   }
 
   console.log("DEM CARTER'S PLACE — deployment preflight");
-  console.log("Network:", hre.network.name, "Chain ID:", network.chainId.toString());
+  console.log("Network:", hre.network.name, "Chain ID:", chainId.toString());
   console.log("Deployer:", deployer.address);
   console.log("Royalty receiver:", royaltyReceiver);
   console.log("Metadata base URI:", metadataBaseURI);
@@ -34,7 +47,7 @@ async function main() {
     symbol: "DCP",
     contractAddress: address,
     network: hre.network.name,
-    chainId: network.chainId.toString(),
+    chainId: chainId.toString(),
     deployer: deployer.address,
     royaltyReceiver,
     royaltyBasisPoints: 800,
