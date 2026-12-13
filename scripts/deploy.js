@@ -43,6 +43,36 @@ async function main() {
   await contract.waitForDeployment();
 
   const address = await contract.getAddress();
+
+  // Read back critical deployment settings before writing a deployment record.
+  const [deployedName, deployedSymbol, deployedReceiver, deployedCap, deployedMinted, royalty] =
+    await Promise.all([
+      contract.name(),
+      contract.symbol(),
+      contract.TRUST_ADDRESS(),
+      contract.MAX_SUPPLY(),
+      contract.totalMinted(),
+      contract.royaltyInfo(0, hre.ethers.parseEther("1"))
+    ]);
+  if (deployedName !== "DEM CARTER'S PLACE - Built Different Legacy") {
+    throw new Error("Post-deployment verification failed: collection name mismatch.");
+  }
+  if (deployedSymbol !== "DCP") {
+    throw new Error("Post-deployment verification failed: collection symbol mismatch.");
+  }
+  if (deployedReceiver.toLowerCase() !== royaltyReceiver.toLowerCase()) {
+    throw new Error("Post-deployment verification failed: royalty receiver mismatch.");
+  }
+  if (deployedCap !== 1000n || deployedMinted !== 0n) {
+    throw new Error("Post-deployment verification failed: unexpected supply or mint state.");
+  }
+  if (
+    royalty[0].toLowerCase() !== royaltyReceiver.toLowerCase() ||
+    royalty[1] !== hre.ethers.parseEther("0.08")
+  ) {
+    throw new Error("Post-deployment verification failed: ERC-2981 royalty mismatch.");
+  }
+
   const tx = contract.deploymentTransaction();
   const record = {
     collection: "DEM CARTER'S PLACE - Built Different Legacy",
