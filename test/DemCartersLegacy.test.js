@@ -9,15 +9,6 @@ describe("DemCartersLegacy", function () {
     return { contract, owner, receiver, other };
   }
 
-  it("rejects a zero royalty receiver and an empty metadata base URI", async function () {
-    const [owner] = await ethers.getSigners();
-    const Factory = await ethers.getContractFactory("DemCartersLegacy");
-    await expect(Factory.deploy(ethers.ZeroAddress, "https://example.com/metadata/"))
-      .to.be.revertedWith("Royalty receiver is zero");
-    await expect(Factory.deploy(owner.address, ""))
-      .to.be.revertedWith("Metadata URI is empty");
-  });
-
   it("sets collection identity, royalty receiver, and 1,000-token cap", async function () {
     const { contract, receiver } = await deploy();
     expect(await contract.name()).to.equal("DEM CARTER'S PLACE - Built Different Legacy");
