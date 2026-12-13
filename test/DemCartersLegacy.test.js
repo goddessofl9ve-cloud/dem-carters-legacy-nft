@@ -19,6 +19,14 @@ describe("DemCartersLegacy", function () {
       .to.be.revertedWith("Metadata URI must be HTTPS directory");
     await expect(Factory.deploy(receiver.address, ""))
       .to.be.revertedWith("Metadata URI must be HTTPS directory");
+    await expect(Factory.deploy(receiver.address, "https:///metadata/"))
+      .to.be.revertedWith("Metadata URI must be HTTPS directory");
+    await expect(Factory.deploy(receiver.address, "https://?query/"))
+      .to.be.revertedWith("Metadata URI must be HTTPS directory");
+    await expect(Factory.deploy(receiver.address, "https://example.com/metadata/?query"))
+      .to.be.revertedWith("Metadata URI must be HTTPS directory");
+    await expect(Factory.deploy(receiver.address, "https://example.com/metadata/#fragment/"))
+      .to.be.revertedWith("Metadata URI must be HTTPS directory");
   });
 
   it("sets collection identity, royalty receiver, and 1,000-token cap", async function () {
