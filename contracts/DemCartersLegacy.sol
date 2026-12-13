@@ -53,10 +53,10 @@ contract DemCartersLegacy is ERC721, ERC721Royalty, Ownable {
             if (
                 character == bytes1("?") ||
                 character == bytes1("#") ||
-                character == bytes1(" ") ||
-                character == bytes1(0x09) ||
-                character == bytes1(0x0a) ||
-                character == bytes1(0x0d)
+                character == bytes1("@") ||
+                character == bytes1(0x5c) ||
+                character <= bytes1(0x20) ||
+                character == bytes1(0x7f)
             ) return false;
             hasHostCharacter = true;
         }
@@ -68,10 +68,9 @@ contract DemCartersLegacy is ERC721, ERC721Royalty, Ownable {
             if (
                 character == bytes1("?") ||
                 character == bytes1("#") ||
-                character == bytes1(" ") ||
-                character == bytes1(0x09) ||
-                character == bytes1(0x0a) ||
-                character == bytes1(0x0d)
+                character == bytes1(0x5c) ||
+                character <= bytes1(0x20) ||
+                character == bytes1(0x7f)
             ) return false;
         }
         return true;
