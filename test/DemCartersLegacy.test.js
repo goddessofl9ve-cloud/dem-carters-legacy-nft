@@ -25,7 +25,7 @@ describe("DemCartersLegacy", function () {
       .to.be.revertedWith("Metadata URI must be HTTPS directory");
     await expect(Factory.deploy(receiver.address, "https://user@example.com/metadata/"))
       .to.be.revertedWith("Metadata URI must be HTTPS directory");
-    await expect(Factory.deploy(receiver.address, "https://example.com\\\\metadata/"))
+    await expect(Factory.deploy(receiver.address, "https://example.com\\metadata/"))
       .to.be.revertedWith("Metadata URI must be HTTPS directory");
     await expect(Factory.deploy(receiver.address, "https://example.com/metadata/?query"))
       .to.be.revertedWith("Metadata URI must be HTTPS directory");
