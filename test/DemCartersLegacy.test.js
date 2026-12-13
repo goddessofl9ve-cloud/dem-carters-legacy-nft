@@ -1,0 +1,63 @@
+const { expect } = require("chai");
+const { ethers } = require("hardhat");
+
+describe("DemCartersLegacy", function () {
+  async function deploy() {
+    const [owner, receiver, other] = await ethers.getSigners();
+    const Factory = await ethers.getContractFactory("DemCartersLegacy");
+    const contract = await Factory.deploy(receiver.address, "https://example.com/metadata/");
+    return { contract, owner, receiver, other };
+  }
+
+  it("sets collection identity, royalty receiver, and 500-token cap", async function () {
+    const { contract, receiver } = await deploy();
+    expect(await contract.name()).to.equal("DEM CARTER'S PLACE - Built Different Legacy");
+    expect(await contract.symbol()).to.equal("DCP");
+    expect(await contract.TRUST_ADDRESS()).to.equal(receiver.address);
+    expect(await contract.remainingSupply()).to.equal(500n);
+    expect(await contract.royaltyInfo(0, ethers.parseEther("1"))).to.deep.equal([
+      receiver.address, ethers.parseEther("0.08")
+    ]);
+  });
+
+  it("allows owner mint and returns matching metadata URI", async function () {
+    const { contract, other } = await deploy();
+    await contract.safeMint(other.address);
+    expect(await contract.ownerOf(0)).to.equal(other.address);
+    expect(await contract.tokenURI(0)).to.equal("https://example.com/metadata/0.json");
+    expect(await contract.totalMinted()).to.equal(1n);
+  });
+
+  it("allows bounded batch mint to individual recipients", async function () {
+    const { contract, other, receiver } = await deploy();
+    await contract.batchMint([other.address, receiver.address]);
+    expect(await contract.ownerOf(0)).to.equal(other.address);
+    expect(await contract.ownerOf(1)).to.equal(receiver.address);
+    expect(await contract.totalMinted()).to.equal(2n);
+  });
+
+  it("rejects unauthorized minting and zero recipients", async function () {
+    const { contract, other } = await deploy();
+    await expect(contract.connect(other).safeMint(other.address)).to.be.reverted;
+    await expect(contract.safeMint(ethers.ZeroAddress)).to.be.revertedWith("Recipient is zero");
+    await expect(contract.batchMint([ethers.ZeroAddress])).to.be.revertedWith("Recipient is zero");
+  });
+
+  it("rejects empty/oversized batches and supply overflow", async function () {
+    const { contract, other } = await deploy();
+    await expect(contract.batchMint([])).to.be.revertedWith("No recipients");
+    await expect(contract.batchMint(Array(51).fill(other.address))).to.be.revertedWith("Batch too large");
+    await contract.batchMint(Array(50).fill(other.address));
+    for (let i = 0; i < 9; i++) await contract.batchMint(Array(50).fill(other.address));
+    await expect(contract.safeMint(other.address)).to.be.revertedWith("Maximum supply reached");
+    expect(await contract.totalMinted()).to.equal(500n);
+    expect(await contract.remainingSupply()).to.equal(0n);
+  });
+
+  it("rejects zero royalty receiver and empty metadata URI", async function () {
+    const Factory = await ethers.getContractFactory("DemCartersLegacy");
+    const [owner] = await ethers.getSigners();
+    await expect(Factory.deploy(ethers.ZeroAddress, "https://example.com/")).to.be.revertedWith("Royalty receiver is zero");
+    await expect(Factory.deploy(owner.address, "")).to.be.revertedWith("Metadata URI is empty");
+  });
+});
