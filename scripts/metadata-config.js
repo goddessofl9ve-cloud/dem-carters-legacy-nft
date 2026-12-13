@@ -25,7 +25,7 @@ function validateHttpsDirectoryUri(value, variableName) {
 
 function validateMetadataConfig({ approved, imageBaseUri }) {
   if (approved !== "true") {
-    throw new Error("Metadata generation is locked until the owner confirms the total supply and per-concept edition allocation. The recovered records contain conflicting 500-piece and 1/200-per-design notations.");
+    throw new Error("Metadata generation is locked until the owner confirms the approved 1,000-token supply and 200-edition allocation for each of the five concepts.");
   }
 
   return validateHttpsDirectoryUri(imageBaseUri, "IMAGE_BASE_URI");
