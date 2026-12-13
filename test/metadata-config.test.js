@@ -101,6 +101,14 @@ describe("metadata configuration safety", function () {
     });
   });
 
+  it("rejects unsafe URLs when the metadata generator is called directly", function () {
+    expect(() => generateMetadata({
+      imageDir: path.join(os.tmpdir(), "does-not-need-to-exist"),
+      metadataDir: path.join(os.tmpdir(), "must-not-be-created"),
+      imageBaseUri: "https://example.com/images/?token=secret"
+    })).to.throw("clean HTTPS directory URL");
+  });
+
   it("writes a complete validated metadata set and correct image references", function () {
     const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "dem-carters-generation-"));
     const imageDir = path.join(rootDir, "images");
