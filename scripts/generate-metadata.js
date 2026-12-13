@@ -28,8 +28,16 @@ function main() {
   } catch {
     throw new Error("Set IMAGE_BASE_URI to a valid HTTPS folder URL containing the final NFT artwork.");
   }
-  if (imageBase.protocol !== "https:" || !IMAGE_BASE_URI.endsWith("/") || imageBase.search || imageBase.hash) {
-    throw new Error("IMAGE_BASE_URI must be a clean HTTPS directory URL ending in /, without query parameters or fragments.");
+  if (
+    imageBase.protocol !== "https:" ||
+    !imageBase.hostname ||
+    imageBase.username ||
+    imageBase.password ||
+    imageBase.search ||
+    imageBase.hash ||
+    !IMAGE_BASE_URI.endsWith("/")
+  ) {
+    throw new Error("IMAGE_BASE_URI must be a clean HTTPS directory URL ending in /, without credentials, query parameters, or fragments.");
   }
 
   const imageDir = path.join(__dirname, "..", "images");
