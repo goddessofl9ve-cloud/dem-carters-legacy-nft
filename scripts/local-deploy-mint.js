@@ -20,7 +20,7 @@ async function main() {
   const uri0 = await contract.tokenURI(0);
   const [royaltyReceiver, royaltyAmount] = await contract.royaltyInfo(0, hre.ethers.parseEther("1"));
 
-  if (total !== 3n || remaining !== 497n) throw new Error("Supply accounting check failed.");
+  if (total !== 3n || remaining !== 997n) throw new Error("Supply accounting check failed.");
   if (uri0 !== baseURI + "0.json") throw new Error("Token URI check failed.");
   if (royaltyReceiver.toLowerCase() !== owner.address.toLowerCase()) throw new Error("Royalty receiver check failed.");
   if (royaltyAmount !== hre.ethers.parseEther("0.08")) throw new Error("Royalty calculation check failed.");
