@@ -52,7 +52,7 @@ The generator intentionally stops unless `SUPPLY_MODEL_APPROVED=true` is set aft
 
 Deployment requires explicit environment values:
 - `TRUST_WALLET_ADDRESS`: independently verify the intended royalty receiver address.
-- `METADATA_BASE_URI`: HTTPS location where the final metadata JSON files are actually hosted.
+- `METADATA_BASE_URI`: clean HTTPS directory URL where the final metadata JSON files are actually hosted, ending in `/` and containing no credentials, query string, or fragment.
 - `POLYGON_AMOY_RPC_URL` and/or `POLYGON_RPC_URL`
 - `DEPLOYER_PRIVATE_KEY`: use a dedicated deployment wallet; never commit this value.
 
