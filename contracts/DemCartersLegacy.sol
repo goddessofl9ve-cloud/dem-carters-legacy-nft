@@ -33,15 +33,48 @@ contract DemCartersLegacy is ERC721, ERC721Royalty, Ownable {
 
     function _isHttpsDirectoryURI(string memory uri) private pure returns (bool) {
         bytes memory value = bytes(uri);
-        if (value.length < 9 || value[value.length - 1] != bytes1("/")) return false;
-        return value[0] == bytes1("h")
-            && value[1] == bytes1("t")
-            && value[2] == bytes1("t")
-            && value[3] == bytes1("p")
-            && value[4] == bytes1("s")
-            && value[5] == bytes1(":")
-            && value[6] == bytes1("/")
-            && value[7] == bytes1("/");
+        if (value.length < 10 || value[value.length - 1] != bytes1("/")) return false;
+        if (
+            value[0] != bytes1("h") ||
+            value[1] != bytes1("t") ||
+            value[2] != bytes1("t") ||
+            value[3] != bytes1("p") ||
+            value[4] != bytes1("s") ||
+            value[5] != bytes1(":") ||
+            value[6] != bytes1("/") ||
+            value[7] != bytes1("/")
+        ) return false;
+
+        // Require a non-empty authority/host before the first path separator.
+        bool hasHostCharacter = false;
+        for (uint256 i = 8; i < value.length - 1; i++) {
+            bytes1 character = value[i];
+            if (character == bytes1("/")) break;
+            if (
+                character == bytes1("?") ||
+                character == bytes1("#") ||
+                character == bytes1(" ") ||
+                character == bytes1("\\t") ||
+                character == bytes1("\\n") ||
+                character == bytes1("\\r")
+            ) return false;
+            hasHostCharacter = true;
+        }
+        if (!hasHostCharacter) return false;
+
+        // Query strings, fragments, and whitespace are not valid in this base URI.
+        for (uint256 i = 8; i < value.length; i++) {
+            bytes1 character = value[i];
+            if (
+                character == bytes1("?") ||
+                character == bytes1("#") ||
+                character == bytes1(" ") ||
+                character == bytes1("\\t") ||
+                character == bytes1("\\n") ||
+                character == bytes1("\\r")
+            ) return false;
+        }
+        return true;
     }
 
     function safeMint(address to) external onlyOwner returns (uint256 tokenId) {
