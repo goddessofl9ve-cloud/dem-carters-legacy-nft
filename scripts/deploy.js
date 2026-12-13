@@ -1,6 +1,7 @@
 const hre = require("hardhat");
 const fs = require("fs");
 const path = require("path");
+const { validateHttpsDirectoryUri } = require("./metadata-config");
 
 const AMOY_CHAIN_ID = 80002n;
 const POLYGON_CHAIN_ID = 137n;
@@ -19,23 +20,7 @@ async function main() {
   if (!royaltyReceiver || !hre.ethers.isAddress(royaltyReceiver) || royaltyReceiver === hre.ethers.ZeroAddress) {
     throw new Error("Set TRUST_WALLET_ADDRESS to the independently verified royalty receiver address.");
   }
-  let metadataURL;
-  try {
-    metadataURL = new URL(metadataBaseURI);
-  } catch {
-    throw new Error("Set METADATA_BASE_URI to a valid HTTPS URL for the final hosted metadata directory.");
-  }
-  if (
-    metadataURL.protocol !== "https:" ||
-    !metadataURL.hostname ||
-    metadataURL.username ||
-    metadataURL.password ||
-    metadataURL.search ||
-    metadataURL.hash ||
-    !metadataBaseURI.endsWith("/")
-  ) {
-    throw new Error("METADATA_BASE_URI must be a clean HTTPS directory URL ending in /, without credentials, query parameters, or fragments.");
-  }
+  validateHttpsDirectoryUri(metadataBaseURI, "METADATA_BASE_URI");
 
   if (chainId === POLYGON_CHAIN_ID) {
     if (process.env.DEPLOY_MAINNET_CONFIRMATION !== MAINNET_CONFIRMATION) {
