@@ -1,14 +1,27 @@
-DEM CARTER’S PLACE — Built Different Legacy Collection
-More than a brand. It’s a movement. A mindset. A legacy in the making.
-This exclusive collection celebrates confidence, creativity, culture, and the power of building something greater for future generations. Each piece features the iconic DC crown monogram in premium black and gold, representing strength, unity, and generational wealth.
-Key Details:
-Supply: Limited drop (start with 250–500 pieces)
-Royalties: 8% on every secondary sale — all automatically directed to THE CARTERS FAMILY REVOCABLE LIVING TRUST
-Utility: NFT holders receive priority access to physical merch drops (hoodies, tees, shorts, caps, etc.) and exclusive experiences
-Themes:
-Founder’s Place (Genesis)
-Gold Legacy
-Beyond Limits
-Made to Impact
-Legacy Loading
-Wear the brand. Own the legacy. Build Different — for those who come after.
+# DEM CARTER'S PLACE — Built Different Legacy Collection
+
+A project of DEM CARTER’$ ROYAL BRAND. Identity, confidence, creativity, culture and family legacy. The crowned DC emblem is the signature standard for the artwork.
+
+## Status
+
+This repository contains a candidate ERC-721 / ERC-2981 source-code repair for a proposed collection, not a verified Polygon mainnet deployment. No official minted token IDs, existing contract address, wallet ownership, paid royalties, or available NFT listings are implied by this repository. Preserve existing on-chain assets and identify the original contract before considering any new deployment.
+
+- Maximum supply: 500, token IDs 0–499.
+- Royalty signal: 8% (800 basis points); marketplace royalty payment is not guaranteed.
+- Royalty receiver and initial owner are independent constructor inputs. Verify both separately; the historic hardcoded recipient is unverified and not reused automatically.
+- Five initial concepts: Built Different, King Mentality, Beyond Limits, Made to Impact, Legacy Loading. The remaining editions require explicitly approved artwork and descriptions.
+- Target network for any separately approved future launch: Polygon mainnet, chain ID 137.
+
+## Local development
+
+Use Node 20/22. Run `npm install`, then `npm test`. `npm run local` deploys and mints five test tokens to Hardhat's ephemeral development chain only. It does not deploy or mint on Polygon. The on-chain tests cover ownership access, supply boundaries, token URI, interfaces and royalties.
+
+## Metadata preparation
+
+Preserve original files. A manifest of approved individually hosted artwork is required; entries contain `tokenId`, `name`, `description`, and `image` (a real HTTPS or IPFS URI). For example use one entry per verified asset. Run `npm run metadata -- approved-artwork.json` to generate JSON for those entries only. Do not mint a token until its artwork/metadata have been verified. The prefix used by the contract must end with a slash and preserve the files exactly as `0.json`, etc. Where possible use immutable content-addressed hosting.
+
+## Deployment gate
+
+The supplied `npm run preflight` only validates inputs and prints a candidate configuration. It never signs, broadcasts, deploys or mints. It requires `COLLECTION_OWNER_ADDRESS`, `ROYALTY_RECEIVER_ADDRESS` and `METADATA_BASE_URI`. Before adding live-network configuration: reconcile on-chain history; confirm original contract/mints; verify wallet control independently; verify artwork, rights, public metadata, buyer disclosures, and delivery; test; obtain explicit approval for any exact transaction.
+
+Never commit private keys, recovery phrases or credentials.

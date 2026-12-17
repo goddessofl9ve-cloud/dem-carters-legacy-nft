@@ -1,0 +1,19 @@
+{
+  "name": "dem-carters-legacy-nft",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test && node --test test/metadata.node.cjs",
+    "test:metadata": "node --test test/metadata.node.cjs",
+    "local": "hardhat run scripts/local-deploy-mint.js",
+    "metadata": "node scripts/generate-metadata.js",
+    "preflight": "node scripts/deploy.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "3.0.8",
+    "@openzeppelin/contracts": "5.0.2",
+    "ethers": "6.13.4",
+    "hardhat": "2.22.17"
+  }
+}
