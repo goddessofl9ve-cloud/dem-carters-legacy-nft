@@ -22,6 +22,6 @@ Preserve original files. A manifest of approved individually hosted artwork is r
 
 ## Deployment gate
 
-The supplied `npm run preflight` only validates inputs and prints a candidate configuration. It never signs, broadcasts, deploys or mints. It requires `COLLECTION_OWNER_ADDRESS`, `ROYALTY_RECEIVER_ADDRESS` and `METADATA_BASE_URI`. Before adding live-network configuration: reconcile on-chain history; confirm original contract/mints; verify wallet control independently; verify artwork, rights, public metadata, buyer disclosures, and delivery; test; obtain explicit approval for any exact transaction.
+The supplied `npm run preflight` only validates inputs and prints a candidate configuration. It checks the local metadata files for consecutive token IDs from zero, exact filename/ID matches, required text and image URI syntax, and prints the prepared count. It does not fetch hosted files, verify artwork or wallet control, sign, broadcast, deploy or mint. A passing check is not approval to mint: mint no more than the independently verified approved metadata count. It requires `COLLECTION_OWNER_ADDRESS`, `ROYALTY_RECEIVER_ADDRESS` and `METADATA_BASE_URI`. Before adding live-network configuration: reconcile on-chain history; confirm original contract/mints; verify wallet control independently; verify artwork, rights, public metadata, buyer disclosures, and delivery; test; obtain explicit approval for any exact transaction.
 
 Never commit private keys, recovery phrases or credentials.

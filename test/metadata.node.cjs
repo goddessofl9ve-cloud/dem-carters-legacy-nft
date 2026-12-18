@@ -5,3 +5,46 @@ const record = {tokenId:0,name:"Built Different",description:"Royal Legacy desig
 test("token ID maps to exact metadata and image",()=>{const result=buildMetadata([record])[0];assert.equal(result.tokenId,0);assert.equal(result.metadata.image,record.image);assert.equal(result.metadata.properties.tokenId,0);});
 test("rejects missing names, invalid IDs, duplicate IDs and placeholder images",()=>{for(const bad of [{...record,name:""},{...record,tokenId:-1},{...record,tokenId:500},{...record,image:"https://your-metadata-url.com/0.png"}])assert.throws(()=>buildMetadata([bad]));assert.throws(()=>buildMetadata([record,record]));});
 test("accepts the final token ID",()=>assert.equal(buildMetadata([{...record,tokenId:499}])[0].tokenId,499));
+
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { validateURI, validatePreparedMetadata } = require("../scripts/validate-metadata");
+
+test("rejects malformed or unsafe metadata URIs", () => {
+  for (const uri of ["https://", "https:///","https:///assets.site/0.png","https://user:pass@assets.site/0.png",
+    "https://assets.site/a b.png", "https://example.com/0.png", "https://assets.site/0.png#fragment",
+    "javascript:alert(1)", "ipfs://", "ipfs://cid/?secret=abc"]) {
+    assert.throws(() => validateURI(uri), uri);
+  }
+  assert.equal(validateURI("https://assets.site/metadata/", {directory:true}), "https://assets.site/metadata/");
+  assert.throws(() => validateURI("https://assets.site/metadata/?next=/", {directory:true}));
+  assert.throws(() => validateURI("https://assets.site/metadata", {directory:true}));
+});
+
+test("preflight checks every prepared metadata file and rejects sequence gaps or ID mismatches", () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "royal-metadata-"));
+  const write = (name, data) => fs.writeFileSync(path.join(temp, name), JSON.stringify(data));
+  const metadata = id => buildMetadata([{...record, tokenId:id}])[0].metadata;
+  try {
+    assert.throws(() => validatePreparedMetadata(temp));
+    write("0.json", metadata(0));
+    assert.equal(validatePreparedMetadata(temp), 1);
+    write("2.json", metadata(2));
+    assert.throws(() => validatePreparedMetadata(temp), /missing 1.json/);
+    write("1.json", metadata(0));
+    assert.throws(() => validatePreparedMetadata(temp), /does not match/);
+    write("1.json", metadata(1));
+    assert.equal(validatePreparedMetadata(temp), 3);
+    write("2.json", {...metadata(2), image:"https://"});
+    assert.throws(() => validatePreparedMetadata(temp));
+    write("2.json", metadata(2));
+    write("500.json", metadata(2));
+    assert.throws(() => validatePreparedMetadata(temp));
+    fs.rmSync(path.join(temp, "500.json"));
+    write("03.json", metadata(3));
+    assert.throws(() => validatePreparedMetadata(temp));
+  } finally {
+    fs.rmSync(temp, {recursive:true, force:true});
+  }
+});
