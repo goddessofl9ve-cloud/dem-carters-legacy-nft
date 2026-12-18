@@ -48,3 +48,27 @@ test("preflight checks every prepared metadata file and rejects sequence gaps or
     fs.rmSync(temp, {recursive:true, force:true});
   }
 });
+
+test("public image URIs cannot carry query strings or credentials", () => {
+  for (const uri of ["https://assets.site/0.png?token=mock", "https://assets.site/0.png?", "https://user:secret@assets.site/0.png"]) {
+    assert.throws(() => buildMetadata([{ ...record, image: uri }]));
+  }
+});
+
+test("metadata generation fails before writing gaps or overwriting original files", () => {
+  const { writePreparedMetadata } = require("../scripts/generate-metadata");
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "royal-generation-"));
+  const dir = path.join(temp, "metadata");
+  try {
+    assert.throws(() => writePreparedMetadata([{ ...record, tokenId: 1 }], dir), /consecutive/);
+    assert.equal(fs.existsSync(dir), false);
+    assert.equal(writePreparedMetadata([{ ...record, tokenId: 1 }, record], dir), 2);
+    assert.equal(validatePreparedMetadata(dir), 2);
+    const before = fs.readFileSync(path.join(dir, "0.json"), "utf8");
+    assert.throws(() => writePreparedMetadata([{ ...record, name: "Replacement" }], dir), /not empty/);
+    assert.equal(fs.readFileSync(path.join(dir, "0.json"), "utf8"), before);
+    assert.deepEqual(fs.readdirSync(temp), ["metadata"]);
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+});

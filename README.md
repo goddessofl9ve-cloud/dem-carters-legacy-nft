@@ -14,11 +14,11 @@ This repository contains a candidate ERC-721 / ERC-2981 source-code repair for a
 
 ## Local development
 
-Use Node 20/22. Run `npm install`, then `npm test`. `npm run local` deploys and mints five test tokens to Hardhat's ephemeral development chain only. It does not deploy or mint on Polygon. The on-chain tests cover ownership access, supply boundaries, token URI, interfaces and royalties.
+Use Node 20/22. Run `npm install`, then `npm test`. `npm run local` deploys and mints five test tokens to Hardhat's ephemeral development chain only. It does not deploy or mint on Polygon. The on-chain tests cover ownership access, supply boundaries, mint rollback, token URI, interfaces and royalties. The candidate requires a basic HTTPS/IPFS metadata directory ending in /, and prevents nested minting via receiver callbacks.
 
 ## Metadata preparation
 
-Preserve original files. A manifest of approved individually hosted artwork is required; entries contain `tokenId`, `name`, `description`, and `image` (a real HTTPS or IPFS URI). For example use one entry per verified asset. Run `npm run metadata -- approved-artwork.json` to generate JSON for those entries only. Do not mint a token until its artwork/metadata have been verified. The prefix used by the contract must end with a slash and preserve the files exactly as `0.json`, etc. Where possible use immutable content-addressed hosting.
+Preserve original files. A manifest of approved individually hosted artwork is required; entries contain `tokenId`, `name`, `description`, and `image` (a real HTTPS or IPFS URI). Public image and metadata URIs must not contain credentials, fragments, or query strings, including signed expiring URLs. For a proposed new sequential collection, generation requires a contiguous prefix from token ID 0; it stages files locally and refuses to replace a nonempty metadata directory. For example use one entry per verified asset. Run `npm run metadata -- approved-artwork.json` to generate JSON for those entries only. Do not mint a token until its artwork/metadata have been verified. The prefix used by the contract must end with a slash and preserve the files exactly as `0.json`, etc. Where possible use immutable content-addressed hosting.
 
 ## Deployment gate
 
