@@ -8,12 +8,30 @@
     "test:metadata": "node --test test/metadata.node.cjs",
     "local": "hardhat run scripts/local-deploy-mint.js",
     "metadata": "node scripts/generate-metadata.js",
-    "preflight": "node scripts/deploy.js"
+    "preflight": "node scripts/deploy.js",
+    "audit": "npm audit --audit-level=moderate"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "3.0.8",
     "@openzeppelin/contracts": "5.0.2",
-    "ethers": "6.13.4",
-    "hardhat": "2.22.17"
+    "ethers": "6.17.0",
+    "hardhat": "2.30.0"
+  },
+  "overrides": {
+    "ethers": {
+      "ws": "8.23.0"
+    },
+    "solc": {
+      "tmp": "0.2.7"
+    },
+    "mocha": {
+      "serialize-javascript": "7.1.3",
+      "diff": "8.0.3",
+      "glob": "15.0.8",
+      "minimatch": "11.0.16"
+    },
+    "@sentry/node": {
+      "cookie": "0.7.2"
+    }
   }
 }

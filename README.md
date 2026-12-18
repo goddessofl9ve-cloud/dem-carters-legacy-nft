@@ -14,7 +14,11 @@ This repository contains a candidate ERC-721 / ERC-2981 source-code repair for a
 
 ## Local development
 
-Use Node 20/22. Run `npm install`, then `npm test`. `npm run local` deploys and mints five test tokens to Hardhat's ephemeral development chain only. It does not deploy or mint on Polygon. The on-chain tests cover ownership access, supply boundaries, mint rollback, token URI, interfaces and royalties. The candidate requires a basic HTTPS/IPFS metadata directory ending in /, and prevents nested minting via receiver callbacks.
+Use Node 22. Run `npm ci --ignore-scripts --no-audit`, then `npm run audit` and `npm test`. `npm run local` deploys and mints five test tokens to Hardhat's ephemeral development chain only. It does not deploy or mint on Polygon. The on-chain tests cover ownership access, supply boundaries, mint rollback, token URI, interfaces and royalties. The candidate requires a basic HTTPS/IPFS metadata directory ending in /, and prevents nested minting via receiver callbacks.
+
+### Dependency maintenance
+
+The committed npm lockfile makes CI installs reproducible. The audit check fails on moderate, high or critical findings. Direct development dependencies are pinned; targeted overrides select patched transitive versions of `ws`, `tmp`, `serialize-javascript`, `diff`, `glob`, `minimatch` and `cookie`. Review overrides when upstream packages adopt fixes. The local-only toolchain still contains low-severity advisories involving the older ethers v5/elliptic dependency chain. Removing them may require a separately reviewed Hardhat 3 migration. Dependabot proposes updates for review; never merge blindly or use `npm audit fix --force` without a compatibility test. The Solidity compiler remains 0.8.24, and the contract itself is unchanged by this dependency update.
 
 ## Metadata preparation
 
