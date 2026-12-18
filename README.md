@@ -1,4 +1,4 @@
-# DEM CARTER'S PLACE — Built Different Legacy Collection
+# DEM CARTER’$ ROYAL BRAND — Built Different Legacy Collection
 
 A project of DEM CARTER’$ ROYAL BRAND. Identity, confidence, creativity, culture and family legacy. The crowned DC emblem is the signature standard for the artwork.
 
