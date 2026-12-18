@@ -13,13 +13,13 @@ function validateURI(value, { directory = false } = {}) {
   let uri;
   try { uri = new URL(value); } catch { throw new Error("Invalid URI syntax"); }
   const host = uri.hostname.toLowerCase();
-  if (!host || uri.username || uri.password || uri.hash ||
+  if (!host || uri.username || uri.password || uri.hash || uri.search || value.includes("?") || value.includes("#") ||
       /(^|\.)(localhost|example|invalid|test)$/.test(host) ||
       /(^|\.)example\.(com|net|org)$/.test(host)) {
     throw new Error("Invalid or placeholder URI");
   }
-  if (uri.protocol === "ipfs:" && (uri.port || uri.search)) {
-    throw new Error("IPFS URI may not contain a port or query");
+  if (uri.protocol === "ipfs:" && uri.port) {
+    throw new Error("IPFS URI may not contain a port");
   }
   if (directory && (!value.endsWith("/") || uri.search)) {
     throw new Error("Metadata directory URI must end in / and have no query");
