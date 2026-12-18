@@ -3,17 +3,18 @@ const path = require("node:path");
 
 const BRAND = "DEM CARTER’$ ROYAL BRAND";
 const COLLECTION = "Built Different Legacy";
-const MAX_SUPPLY = 500;
+const { MAX_SUPPLY, validateURI } = require("./validate-metadata");
 
 function buildMetadata(entries) {
   if (!Array.isArray(entries) || entries.length === 0 || entries.length > MAX_SUPPLY) throw new Error("Supply 1–500 approved artwork entries");
   const ids = new Set();
   return entries.map(entry => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error("Invalid artwork entry");
     const { tokenId, name, description, image } = entry;
     if (!Number.isInteger(tokenId) || tokenId < 0 || tokenId >= MAX_SUPPLY || ids.has(tokenId)) throw new Error("Invalid or duplicate token ID");
     ids.add(tokenId);
     if (![name, description].every(v => typeof v === "string" && v.trim())) throw new Error("Name and description are required");
-    if (typeof image !== "string" || !/^(ipfs:\/\/|https:\/\/).+/.test(image) || /example|placeholder|replace_with|your-metadata-url/i.test(image)) throw new Error("Provide a real published image URI");
+    validateURI(image);
     return {tokenId, metadata: {name, description, image, attributes:[{trait_type:"Brand",value:BRAND},{trait_type:"Collection",value:COLLECTION}], properties:{tokenId, collection:COLLECTION}}};
   });
 }
