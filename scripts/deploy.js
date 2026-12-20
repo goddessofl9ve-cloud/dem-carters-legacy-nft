@@ -4,9 +4,13 @@
 const path = require("node:path");
 const { getAddress, ZeroAddress } = require("ethers");
 const { validateURI, validatePreparedMetadata, MAX_SUPPLY } = require("./validate-metadata");
+function readPublicAddress(name) {
+  try { return getAddress(process.env[name] || ""); }
+  catch { throw new Error(name + " must be a valid public wallet address"); }
+}
 function main() {
-  const owner = getAddress(process.env.COLLECTION_OWNER_ADDRESS || "");
-  const royaltyReceiver = getAddress(process.env.ROYALTY_RECEIVER_ADDRESS || "");
+  const owner = readPublicAddress("COLLECTION_OWNER_ADDRESS");
+  const royaltyReceiver = readPublicAddress("ROYALTY_RECEIVER_ADDRESS");
   if (owner === ZeroAddress || royaltyReceiver === ZeroAddress) throw new Error("Wallet addresses cannot be zero");
   const baseURI = process.env.METADATA_BASE_URI || "";
   validateURI(baseURI, { directory: true });

@@ -46,7 +46,7 @@ describe("DemCartersLegacy", function () {
   });
   it("rejects invalid constructor metadata directories", async function () {
     const Factory = await ethers.getContractFactory("DemCartersLegacy");
-    for (const uri of ["", "https://", "https:///", "ftp://assets.site/", "https://assets.site", "https://assets.site/?token=x/", "ipfs://cid/#fragment/", "https://assets.site/a b/"]) {
+    for (const uri of ["", "https://", "https:///", "ftp://assets.site/", "https://assets.site", "https://assets.site/?token=x/", "ipfs://cid/#fragment/", "https://assets.site/a b/", "https://user:mock@assets.site/", "https://@assets.site/", "ipfs://@cid/"]) {
       await assert.rejects(Factory.deploy(owner.address, royalty.address, uri), /InvalidBaseURI/);
     }
   });
@@ -80,5 +80,21 @@ describe("DemCartersLegacy", function () {
     assert.equal(await receiver.nestedError(), ethers.id("ReentrancyGuardReentrantCall()").slice(0, 10));
     assert.equal(await nestedCollection.totalMinted(), 2n);
     assert.equal(await nestedCollection.remainingSupply(), 498n);
+  });
+});
+
+describe("preflight credential protection", function () {
+  it("does not echo invalid address inputs", function () {
+    const { spawnSync } = require("node:child_process");
+    const path = require("node:path");
+    const marker = "MOCK_SENSITIVE_MARKER";
+    for (const name of ["COLLECTION_OWNER_ADDRESS", "ROYALTY_RECEIVER_ADDRESS"]) {
+      const env = {...process.env, COLLECTION_OWNER_ADDRESS: "0x0000000000000000000000000000000000000001",
+        ROYALTY_RECEIVER_ADDRESS: "0x0000000000000000000000000000000000000002", [name]: marker};
+      const result = spawnSync(process.execPath, [path.resolve(__dirname, "../../scripts/deploy.js")], {env, encoding: "utf8"});
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, new RegExp(name + " must be a valid public wallet address"));
+      assert.doesNotMatch(result.stdout + result.stderr, new RegExp(marker));
+    }
   });
 });

@@ -46,7 +46,9 @@ function writePreparedMetadata(entries, directory) {
 function main() {
   const manifestPath = process.argv[2];
   if (!manifestPath) throw new Error("Usage: npm run metadata -- approved-artwork.json");
-  const entries = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  let entries;
+  try { entries = JSON.parse(fs.readFileSync(manifestPath, "utf8")); }
+  catch { throw new Error("Cannot read or parse approved artwork manifest"); }
   const directory = path.resolve(__dirname, "..", "metadata");
   const count = writePreparedMetadata(entries, directory);
   console.log("Created " + count + " metadata documents. Verify hosted image and metadata URLs before deployment; no tokens minted.");
