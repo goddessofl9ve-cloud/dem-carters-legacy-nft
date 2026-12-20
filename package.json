@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "compile": "hardhat compile",
-    "test": "hardhat test && node --test test/metadata.node.cjs",
+    "test": "hardhat test && node --test test/metadata.node.cjs && node --test test/etherscan-audit.node.cjs",
     "test:metadata": "node --test test/metadata.node.cjs",
     "local": "hardhat run scripts/local-deploy-mint.js",
     "metadata": "node scripts/generate-metadata.js",
     "preflight": "node scripts/deploy.js",
-    "audit": "npm audit --audit-level=moderate"
+    "audit": "npm audit --audit-level=moderate",
+    "test:etherscan": "node --test test/etherscan-audit.node.cjs",
+    "etherscan:audit": "node scripts/etherscan-audit.cjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "3.0.8",
