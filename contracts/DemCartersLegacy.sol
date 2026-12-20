@@ -44,8 +44,11 @@ contract DemCartersLegacy is ERC721, ERC721Royalty, Ownable, ReentrancyGuard {
         else return false;
         if (uri.length <= prefixLength + 1 || uri[prefixLength] == bytes1("/") ||
             uri[uri.length - 1] != bytes1("/")) return false;
+        bool inAuthority = true;
         for (uint256 i = prefixLength; i < uri.length; ++i) {
             uint8 c = uint8(uri[i]);
+            if (c == 47) inAuthority = false;
+            if (inAuthority && c == 64) return false; // Reject userinfo in the authority.
             if (c <= 32 || c == 127 || c == 35 || c == 63 || c == 92) return false;
         }
         return true;

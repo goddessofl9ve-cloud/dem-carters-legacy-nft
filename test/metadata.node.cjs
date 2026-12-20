@@ -72,3 +72,28 @@ test("metadata generation fails before writing gaps or overwriting original file
     fs.rmSync(temp, { recursive: true, force: true });
   }
 });
+
+test("rejects even empty URI userinfo without rejecting an at-sign in an asset path", () => {
+  for (const uri of ["https://@assets.site/0.png", "https://:@assets.site/0.png", "ipfs://@cid/0.png"]) {
+    assert.throws(() => validateURI(uri), /Invalid or placeholder URI/);
+  }
+  assert.equal(validateURI("https://assets.site/@art/0.png"), "https://assets.site/@art/0.png");
+});
+
+test("malformed manifests and metadata do not echo raw input", () => {
+  const { spawnSync } = require("node:child_process");
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "royal-redact-"));
+  const marker = "MOCK_SENSITIVE_MARKER";
+  try {
+    const manifest = path.join(temp, "0.json");
+    fs.writeFileSync(manifest, marker);
+    assert.throws(() => validatePreparedMetadata(temp), error => {
+      assert.doesNotMatch(error.message, new RegExp(marker));
+      return /Cannot read or parse metadata file/.test(error.message);
+    });
+    const result = spawnSync(process.execPath, [path.resolve(__dirname, "../scripts/generate-metadata.js"), manifest], {encoding: "utf8"});
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Cannot read or parse approved artwork manifest/);
+    assert.doesNotMatch(result.stdout + result.stderr, new RegExp(marker));
+  } finally { fs.rmSync(temp, {recursive: true, force: true}); }
+});
